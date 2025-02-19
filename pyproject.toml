@@ -1,7 +1,7 @@
 [tool.poetry]
-name = "src"
+name = "app"
 version = "0.0.1"
-description = "src"
+description = "app"
 authors = ["FUT Dev <dev@freeuni.edu.ge>"]
 readme = "README.md"
 
