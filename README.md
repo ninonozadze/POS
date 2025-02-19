@@ -6,23 +6,36 @@ Within the scope of this assignment, we are going to design a service with HTTP 
 
 ## User Stories
 
-> As a *store manager*, I would like to register goods and their prices so that, I can operate my store.
-> As a *store manager*, I would like to see a list of goods so that, I can check assortments offered by my store.
-> As a *store manager*, I would like to check and update prices so that, I can control my priceing policy.
-> As a *store manager*, I would like to create "buy n get n" campaigns so that, I can encourage customers to visit my store.
-> As a *store manager*, I would like to create "discount" campaigns so that, I can encourage customers to visit my store.
-> As a *store manager*, I would like to create "combo" campaigns so that, I can encourage customers to visit my store.
-> As a *store manager*, I would like to make X reports so that, I can see the current state of the shift.
+>
+As a *store manager*, I would like to register goods and their prices so that, I can operate my store.
 
-> As a *cashier*, I would like to open a new shift so that, I can start my working day.
-> As a *cashier*, I would like to open a receipt so that, I can start serving customers.
-> As a *cashier*, I would like to add goods to an open receipt so that, I can calculate how much the customer needs to pay.
-> As a *cashier*, I would like to close the paid receipt so that, I can start serving the next customer.
-> As a *cashier*, I would like to make Z reports so that, I can close my shift and go home.
+As a *store manager*, I would like to see a list of goods so that, I can check assortments offered by my store.
 
-> As a *customer*, I would like to see a receipt with all my items so that, I know how much I have to pay.
-> As a *customer*, I would like to see discounted amount on my receipt so that, I know how much I have saved on the purchase.
-> As a *customer*, I would like to pay in GEL, USD or EUR for a receipt so that, I can receive my items.
+As a *store manager*, I would like to check and update prices so that, I can control my priceing policy.
+
+As a *store manager*, I would like to create "buy n get n" campaigns so that, I can encourage customers to visit my store.
+
+As a *store manager*, I would like to create "discount" campaigns so that, I can encourage customers to visit my store.
+
+As a *store manager*, I would like to create "combo" campaigns so that, I can encourage customers to visit my store.
+
+As a *store manager*, I would like to make X reports so that, I can see the current state of the shift.
+
+As a *cashier*, I would like to open a new shift so that, I can start my working day.
+>
+As a *cashier*, I would like to open a receipt so that, I can start serving customers.
+
+As a *cashier*, I would like to add goods to an open receipt so that, I can calculate how much the customer needs to pay.
+
+As a *cashier*, I would like to close the paid receipt so that, I can start serving the next customer.
+ 
+As a *cashier*, I would like to make Z reports so that, I can close my shift and go home.
+>
+As a *customer*, I would like to see a receipt with all my items so that, I know how much I have to pay.
+
+As a *customer*, I would like to see discounted amount on my receipt so that, I know how much I have saved on the purchase.
+
+As a *customer*, I would like to pay in GEL, USD or EUR for a receipt so that, I can receive my items.
 
 ## Extra information
 
