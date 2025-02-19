@@ -6,6 +6,8 @@ Design Patterns Final Project
 
 DL - Domain Layer tasks
 
+DP-0000: genesis 🚀
+
 DL-0001: create product - Implement Product model
 DL-0002: create receipt - Implement ReceiptItem model
 DL-0003: receipt_item - Implement Receipt model
