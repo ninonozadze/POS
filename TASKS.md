@@ -5,6 +5,17 @@
 ### 🚀 DP-0000: Genesis  
 
 ### 🏗 Domain Layer (DL)
-- [X] **DL-0001**: Create Product - Implement `Product` model  
-- [X] **DL-0002**: Create Receipt Item - Implement `ReceiptItem` model  
-- [ ] **DL-0003**: Receipt - Implement `Receipt` model  
+- [X] **DL-0001**: Create Product - Implement `Product` model
+- [X] **DL-0002**: Create Receipt Item - Implement `ReceiptItem` model
+- [0] **DL-0003**: Receipt - Implement `Receipt` model
+- [0] **DL-0004**: Shift - Implement `Shift` model
+
+- [0] **DL-0005**: Product CRUD [1-3]
+
+- [0] **DL-0006**: Cashier endpoints [8-11]
+
+- [ ] **DL-0007**: Customer endpoints [13-15]
+
+- [ ] **DL-0008**: Campaigns [4-6]
+
+- [ ] **DL-0009**: Reports [7, 12]
