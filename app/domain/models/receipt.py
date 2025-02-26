@@ -1,6 +1,8 @@
 from dataclasses import dataclass
 from uuid import UUID
 
+from app.domain.shared.currency import Currency
+
 
 @dataclass
 class ReceiptItem:
@@ -9,8 +11,20 @@ class ReceiptItem:
     receipt_id: UUID
 
     quantity: int
-    unit_price: float
+
     total_price: float
     final_price: float
 
     #maybee add discounts later
+
+@dataclass
+class Receipt:
+    id: UUID
+    customer_id: UUID
+    cachier_id: UUID
+
+    total_price: float
+    final_price: float
+
+    currency: Currency = Currency.GEL
+    is_closed: bool = False

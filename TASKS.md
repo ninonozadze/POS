@@ -7,8 +7,8 @@
 ### 🏗 Domain Layer (DL)
 - [X] **DL-0001**: Create Product - Implement `Product` model
 - [X] **DL-0002**: Create Receipt Item - Implement `ReceiptItem` model
-- [0] **DL-0003**: Receipt - Implement `Receipt` model
-- [0] **DL-0004**: Shift - Implement `Shift` model
+- [X] **DL-0003**: Receipt - Implement `Receipt` model
+- [X] **DL-0004**: Shift - Implement `Shift` model
 
 - [0] **DL-0005**: Product CRUD [1-3]
 
