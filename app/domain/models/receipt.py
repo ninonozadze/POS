@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from uuid import UUID
 
-from app.domain.models.currency import Currency
+from app.domain.shared.currency import Currency
 
 
 @dataclass
