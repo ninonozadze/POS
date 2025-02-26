@@ -1,6 +1,9 @@
 from uuid import UUID
 
+from app.domain.shared.status import Status
+
 
 class Shift:
+    shift_number: int
     cashier_id: UUID
-    receipts: list[UUID]    #Receipt UUIDs
+    shift_status: Status

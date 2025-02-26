@@ -11,7 +11,7 @@ class ReceiptItem:
     receipt_id: UUID
 
     quantity: int
-    unit_price: float
+
     total_price: float
     final_price: float
 
@@ -23,7 +23,6 @@ class Receipt:
     customer_id: UUID
     cachier_id: UUID
 
-    items: list[ReceiptItem]
     total_price: float
     final_price: float
 
