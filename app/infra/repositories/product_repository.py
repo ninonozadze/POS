@@ -1,5 +1,5 @@
 import sqlite3
-from typing import List
+from typing import Any, Dict, List
 from uuid import UUID
 
 from app.domain.models.product import Product
@@ -35,7 +35,7 @@ class ProductRepository:
         else:
             return Product(**row)
 
-    def update(self, uuid: UUID, **updates) -> bool:
+    def update(self, uuid: UUID, **updates: Dict[str, Any]) -> bool:
         cursor = self.conn.cursor()
 
         if not updates:
