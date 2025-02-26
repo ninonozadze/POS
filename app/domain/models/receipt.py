@@ -21,7 +21,7 @@ class ReceiptItem:
 class Receipt:
     id: UUID
     customer_id: UUID
-    cachier_id: UUID
+    cashier_id: UUID
 
     total_price: float
     final_price: float
