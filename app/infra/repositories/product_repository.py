@@ -1,13 +1,16 @@
 import sqlite3
-from typing import Any, Dict, List
+from decimal import Decimal
+from typing import List, Optional
 from uuid import UUID
 
 from app.domain.models.product import Product
 
+from .base_repository import BaseRepository
 
-class ProductRepository:
+
+class ProductRepository(BaseRepository):
     def __init__(self, conn: sqlite3.Connection):
-        self.conn = conn
+        super().__init__(conn, "products")
 
     def create_table(self) -> None:
         query = """ 
@@ -20,47 +23,32 @@ class ProductRepository:
         self.conn.execute(query)
         self.conn.commit()
 
-    def create(self, product: Product) -> None:
-        cursor = self.conn.cursor()
-        query = "INSERT INTO products (id, name, price) VALUES (?, ?, ?)"
-        cursor.execute(query, (product.id, product.name, product.price))
-        self.conn.commit()
+    def create_product(self, product: Product) -> int | None:
+        return self._create(
+            (
+                "name",
+                "price",
+                "id",
+            ),
+            (product.name, float(product.price), str(product.id)),
+        )
 
-    def read(self, uuid: UUID) -> Product:
-        cursor = self.conn.cursor()
-        query = "SELECT * FROM products WHERE id = ?"
-        row = cursor.execute(query, (uuid,)).fetchone()
-        if not row:
-            raise ValueError(f"Product with uuid<{uuid}> does not exist.")
-        else:
-            return Product(**row)
+    def get_product(self, uuid: UUID) -> Product | None:
+        result = self._read(str(uuid))
+        if result is None:
+            return None
+        return Product(*result)
 
-    def update(self, uuid: UUID, **updates: Dict[str, Any]) -> bool:
-        cursor = self.conn.cursor()
-
-        if not updates:
-            return False
-        allowed_fields = {"name", "price"}
-        fields_to_update = {
-            key: value for key, value in updates.items() if key in allowed_fields
-        }
-
-        if not fields_to_update:
-            return False
-
-        set_clause = ", ".join(f"{key} = ?" for key in fields_to_update.keys())
-        values = list(fields_to_update.values()) + [uuid]
-
-        query = f"UPDATE products SET {set_clause} WHERE id = ?"
-
-        cursor.execute(query, values)
-        self.conn.commit()
-        return cursor.rowcount > 0
+    def update_product(self, product_id: UUID, price: Optional[Decimal] = None) -> None:
+        updates = {}
+        if price is not None:
+            updates["price"] = float(price)
+        if updates:
+            self._update(str(product_id), updates)
 
     def list(self) -> List[Product]:
-        cursor = self.conn.cursor()
-        rows = cursor.execute("SELECT * FROM products").fetchall()
         result: List[Product] = []
+        rows = self._list_all()
         for row in rows:
-            result.append(Product(**row))
+            result.append(Product(*row))
         return result
