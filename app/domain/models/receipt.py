@@ -16,7 +16,12 @@ class ReceiptItem:
     final_price: float  # Price after discounts
 
     @classmethod
-    def create(cls, receipt_id: UUID, product_id: UUID, quantity: int, unit_price: float):
+    def create(cls,
+               receipt_id: UUID,
+               product_id: UUID,
+               quantity: int,
+               unit_price: float) \
+            -> "ReceiptItem":
         total = unit_price * quantity
         return cls(
             id=uuid4(),
@@ -41,7 +46,11 @@ class Receipt:
     items: List[ReceiptItem] = field(default_factory=list)
 
     @classmethod
-    def create(cls, cashier_id: UUID, shift_id: UUID, customer_id: Optional[UUID] = None):
+    def create(cls,
+               cashier_id: UUID,
+               shift_id: UUID,
+               customer_id: Optional[UUID] = None) \
+            -> "Receipt":
         return cls(
             id=uuid4(),
             cashier_id=cashier_id,

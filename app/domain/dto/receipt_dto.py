@@ -1,4 +1,4 @@
-from typing import List, Optional
+from typing import Annotated, List, Optional
 
 from pydantic import UUID4, BaseModel, conint
 
@@ -12,7 +12,7 @@ class CreateReceiptRequest(BaseModel):
 
 class AddItemRequest(BaseModel):
     product_id: UUID4
-    quantity: conint(gt=0)  # Positive integer
+    quantity: Annotated[int, conint(gt=0)]  # Positive integer
 
 
 class CloseReceiptRequest(BaseModel):

@@ -45,7 +45,8 @@ class ReceiptRepository(BaseRepository):
 
     def create_receipt(self, receipt: Receipt) -> int | None:
         return self._create(
-            ("id", "customer_id", "cashier_id", "shift_id", "total_price", "final_price", "currency", "is_closed"),
+            ("id", "customer_id", "cashier_id", "shift_id",
+             "total_price", "final_price", "currency", "is_closed"),
             (
                 str(receipt.id),
                 str(receipt.customer_id) if receipt.customer_id else None,
@@ -65,7 +66,8 @@ class ReceiptRepository(BaseRepository):
         if not row:
             return None
 
-        id_str, customer_id_str, cashier_id_str, shift_id_str, total_price, final_price, currency_str, is_closed = row
+        (id_str, customer_id_str, cashier_id_str, shift_id_str,
+         total_price, final_price, currency_str, is_closed) = row
 
         receipt = Receipt(
             id=UUID(id_str),
@@ -95,7 +97,8 @@ class ReceiptRepository(BaseRepository):
 
     def add_receipt_item(self, item: ReceiptItem) -> int | None:
         item_cursor = self.conn.cursor()
-        query = """INSERT INTO receipt_items (id, receipt_id, product_id, quantity, total_price, final_price)
+        query = """INSERT INTO receipt_items 
+        (id, receipt_id, product_id, quantity, total_price, final_price)
                   VALUES (?, ?, ?, ?, ?, ?)"""
 
         try:
@@ -119,7 +122,8 @@ class ReceiptRepository(BaseRepository):
 
         items = []
         for row in rows:
-            id_str, receipt_id_str, product_id_str, quantity, total_price, final_price = row
+            (id_str, receipt_id_str, product_id_str,
+             quantity, total_price, final_price) = row
             items.append(ReceiptItem(
                 id=UUID(id_str),
                 receipt_id=UUID(receipt_id_str),
@@ -137,7 +141,8 @@ class ReceiptRepository(BaseRepository):
 
         receipts = []
         for row in rows:
-            id_str, customer_id_str, cashier_id_str, shift_id_str, total_price, final_price, currency_str, is_closed = row
+            (id_str, customer_id_str, cashier_id_str, shift_id_str,
+             total_price, final_price, currency_str, is_closed) = row
 
             receipt = Receipt(
                 id=UUID(id_str),

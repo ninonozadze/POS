@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Optional
 from uuid import UUID, uuid4
 
 from app.domain.shared.status import Status
@@ -11,11 +12,11 @@ class Shift:
     shift_number: int
     cashier_id: UUID
     start_time: datetime
-    end_time: datetime = None
+    end_time: Optional[datetime] = None
     status: Status = Status.OPEN
 
     @classmethod
-    def create(cls, cashier_id: UUID, shift_number: int):
+    def create(cls, cashier_id: UUID, shift_number: int) -> "Shift":
         return cls(
             id=uuid4(),
             shift_number=shift_number,
@@ -23,6 +24,6 @@ class Shift:
             start_time=datetime.now()
         )
 
-    def close(self):
+    def close(self) -> None:
         self.status = Status.CLOSED
         self.end_time = datetime.now()

@@ -44,7 +44,8 @@ class ShiftRepository(BaseRepository):
         if result is None:
             return None
 
-        id_str, shift_number, cashier_id_str, start_time_str, end_time_str, status_str = result
+        (id_str, shift_number, cashier_id_str,
+         start_time_str, end_time_str, status_str) = result
 
         return Shift(
             id=UUID(id_str),
@@ -65,12 +66,15 @@ class ShiftRepository(BaseRepository):
     def get_open_shift_by_cashier(self, cashier_id: UUID) -> Optional[Shift]:
         query = f"""SELECT * FROM {self.table_name} 
                   WHERE cashier_id = ? AND status = ?"""
-        row = self.cursor.execute(query, (str(cashier_id), Status.OPEN.value)).fetchone()
+        row = (self.cursor
+               .execute(query, (str(cashier_id), Status.OPEN.value))
+               .fetchone())
 
         if not row:
             return None
 
-        id_str, shift_number, cashier_id_str, start_time_str, end_time_str, status_str = row
+        (id_str, shift_number, cashier_id_str,
+         start_time_str, end_time_str, status_str) = row
 
         return Shift(
             id=UUID(id_str),

@@ -19,7 +19,10 @@ class ReceiptService:
         self.product_repository = product_repository
         self.shift_service = shift_service
 
-    def create_receipt(self, cashier_id: UUID, customer_id: Optional[UUID] = None) -> Receipt:
+    def create_receipt(self,
+                       cashier_id: UUID,
+                       customer_id: Optional[UUID] = None) \
+            -> Receipt:
         shift = self.shift_service.get_open_shift_by_cashier(cashier_id)
         if not shift:
             raise ValueError(f"Cashier {cashier_id} has no open shift")
@@ -29,7 +32,11 @@ class ReceiptService:
 
         return receipt
 
-    def add_item_to_receipt(self, receipt_id: UUID, product_id: UUID, quantity: int) -> Receipt:
+    def add_item_to_receipt(self,
+                            receipt_id: UUID,
+                            product_id: UUID,
+                            quantity: int) \
+            -> Receipt:
         receipt = self.receipt_repository.get_receipt(receipt_id)
         if not receipt:
             raise ValueError(f"Receipt {receipt_id} not found")
@@ -55,7 +62,10 @@ class ReceiptService:
 
         return receipt
 
-    def close_receipt(self, receipt_id: UUID, currency: Currency = Currency.GEL) -> Receipt:
+    def close_receipt(self,
+                      receipt_id: UUID,
+                      currency: Currency = Currency.GEL) \
+            -> Receipt:
         receipt = self.receipt_repository.get_receipt(receipt_id)
         if not receipt:
             raise ValueError(f"Receipt {receipt_id} not found")
