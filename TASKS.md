@@ -10,7 +10,7 @@
 - [X] **DL-0003**: Receipt - Implement `Receipt` model
 - [X] **DL-0004**: Shift - Implement `Shift` model
 
-- [0] **DL-0005**: Product CRUD [1-3]
+- [X] **DL-0005**: Product CRUD [1-3]
 
 - [0] **DL-0006**: Cashier endpoints [8-11]
 
