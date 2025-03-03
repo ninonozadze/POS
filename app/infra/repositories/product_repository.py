@@ -33,10 +33,10 @@ class ProductRepository(BaseRepository):
             (product.name, float(product.price), str(product.id)),
         )
 
-    def get_product(self, uuid: UUID) -> Product | None:
-        result = self._read(str(uuid))
+    def get_product(self, product_uuid: UUID) -> Product | None:
+        result = self._read(str(product_uuid))
         if result is None:
-            return None
+            raise ValueError(f"Product with id<{str(product_uuid)}> does not exists.")
         return Product(*result)
 
     def update_product(self, product_id: UUID, price: Optional[Decimal] = None) -> None:
