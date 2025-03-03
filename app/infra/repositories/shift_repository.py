@@ -1,10 +1,11 @@
 import sqlite3
 from datetime import datetime
-from typing import List, Optional
+from typing import Optional
 from uuid import UUID
 
 from app.domain.models.shift import Shift
 from app.domain.shared.status import Status
+
 from .base_repository import BaseRepository
 
 

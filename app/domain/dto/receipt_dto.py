@@ -1,5 +1,6 @@
-from pydantic import BaseModel, UUID4, conint
 from typing import List, Optional
+
+from pydantic import UUID4, BaseModel, conint
 
 from app.domain.shared.currency import Currency
 

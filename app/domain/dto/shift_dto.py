@@ -1,6 +1,7 @@
 from datetime import datetime
-from pydantic import BaseModel, UUID4
 from typing import Optional
+
+from pydantic import UUID4, BaseModel
 
 from app.domain.shared.status import Status
 

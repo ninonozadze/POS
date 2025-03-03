@@ -4,6 +4,7 @@ from uuid import UUID
 
 from app.domain.models.receipt import Receipt, ReceiptItem
 from app.domain.shared.currency import Currency
+
 from .base_repository import BaseRepository
 
 
