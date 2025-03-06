@@ -3,7 +3,6 @@ from decimal import Decimal
 from typing import List, Optional
 from uuid import UUID, uuid4
 
-
 from app.domain.shared.currency import Currency
 
 
