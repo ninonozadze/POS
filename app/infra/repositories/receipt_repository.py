@@ -98,8 +98,8 @@ class ReceiptRepository(BaseRepository):
     def add_receipt_item(self, item: ReceiptItem) -> int | None:
         item_cursor = self.conn.cursor()
         query = """INSERT INTO receipt_items 
-        (id, receipt_id, product_id, quantity, total_price, final_price)
-                  VALUES (?, ?, ?, ?, ?, ?)"""
+        (id, receipt_id, product_id, quantity, unit_price, total_price, final_price)
+                  VALUES (?, ?, ?, ?, ?, ?, ?)"""
 
         try:
             item_cursor.execute(query, (
@@ -107,6 +107,7 @@ class ReceiptRepository(BaseRepository):
                 str(item.receipt_id),
                 str(item.product_id),
                 item.quantity,
+                item.unit_price,
                 item.total_price,
                 item.final_price
             ))
@@ -123,12 +124,13 @@ class ReceiptRepository(BaseRepository):
         items = []
         for row in rows:
             (id_str, receipt_id_str, product_id_str,
-             quantity, total_price, final_price) = row
+             quantity, unit_price, total_price, final_price) = row
             items.append(ReceiptItem(
                 id=UUID(id_str),
                 receipt_id=UUID(receipt_id_str),
                 product_id=UUID(product_id_str),
                 quantity=quantity,
+                unit_price=Decimal(unit_price),
                 total_price=total_price,
                 final_price=final_price
             ))
