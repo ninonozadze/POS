@@ -28,7 +28,11 @@ jobs:
       - name: Install dependencies with pip
         run: |
           pip install ruff mypy
-
+          
+      - name: imp
+        run: |
+          python3 -m pip install --break-system-packages pydantic-settings mypy-extensions
+          
       - name: Run Ruff (Autofix)
         run: ruff check . --fix --output-format=github
 
