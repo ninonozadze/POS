@@ -32,13 +32,12 @@ jobs:
       - name: Install dependencies with Poetry
         run: |
           poetry install --with lint,dev
-          python3 -m pip install --break-system-packages pydantic-settings mypy-extensions
 
       - name: Run Ruff (Autofix)
-        run: poetry run ruff check . --fix --output-format=github
+        run: ruff check . --fix --output-format=github
 
       - name: Run Mypy (Type Checking)
-        run: poetry run mypy .
+        run: mypy .
 
       - name: Commit and Push Fixes
         run: |
