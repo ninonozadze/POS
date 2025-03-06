@@ -1,48 +1,48 @@
-# name: Code Quality Checks
+name: Code Quality Checks
 
-# on:
-#   pull_request:
-#     branches:
-#       - main
+on:
+  pull_request:
+    branches:
+      - main
 
-# jobs:
-#   lint-and-typecheck:
-#     name: Run Ruff & Mypy
-#     runs-on: ubuntu-latest
+jobs:
+  lint-and-typecheck:
+    name: Run Ruff & Mypy
+    runs-on: ubuntu-latest
 
-#     permissions:
-#       contents: write
+    permissions:
+      contents: write
 
-#     steps:
-#       - name: Checkout repository
-#         uses: actions/checkout@v4
-#         with:
-#           token: ${{ secrets.GITHUB_TOKEN }}
-#           ref: ${{ github.head_ref }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          ref: ${{ github.head_ref }}
 
-#       - name: Set up Python
-#         uses: actions/setup-python@v5
-#         with:
-#           python-version: "3.12"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
-#       - name: Install dependencies with pip
-#         run: |
-#           pip install ruff mypy
+      - name: Install Poetry
+        run: |
+          pip install poetry
+
+      - name: Install dependencies with Poetry
+        run: |
+          poetry install --with lint,dev
           
-#       - name: imp
-#         run: |
-#           python3 -m pip install --break-system-packages pydantic-settings mypy-extensions
-          
-#       - name: Run Ruff (Autofix)
-#         run: ruff check . --fix --output-format=github
+      - name: Run Ruff (Autofix)
+        run: poetry run ruff check . --fix --output-format=github
 
-#       - name: Run Mypy (Type Checking)
-#         run: mypy .
+      - name: Run Mypy (Type Checking)
+        run: poetry run mypy .
 
-#       - name: Commit and Push Fixes
-#         run: |
-#           git config --global user.name "github-actions[bot]"
-#           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-#           git add .
-#           git commit -m "Apply Ruff autofixes" || echo "No changes to commit"
-#           git push origin HEAD:${{ github.head_ref }}  # Push to the source branch of the PR
+      - name: Commit and Push Fixes
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -m "Apply Ruff autofixes" || echo "No changes to commit"
+          git push origin HEAD:${{ github.head_ref }}  # Push to the source branch of the PR
