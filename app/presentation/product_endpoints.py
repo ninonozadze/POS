@@ -31,7 +31,11 @@ def create_products(
     try:
         product = service.add_product(name=request.name, price=request.price)
         status_code = 201
-        content: Dict[str, Any] = {"name": product.name, "price": product.price, "id": str(product.id)}
+        content: Dict[str, Any] = {
+            "name": product.name,
+            "price": product.price,
+            "id": str(product.id)
+        }
     except sqlite3.DatabaseError as e:
         status_code = 500
         content = {"error": {"message": str(e)}}
