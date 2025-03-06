@@ -7,7 +7,7 @@ from app.domain.models.receipt import Receipt
 class CampaignManager:
     """Manages and applies multiple campaigns"""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.campaigns: List[CampaignStrategy] = []
 
     def register_campaign(self, campaign: CampaignStrategy) -> None:
