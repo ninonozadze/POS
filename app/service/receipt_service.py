@@ -52,7 +52,7 @@ class ReceiptService:
             receipt_id=receipt_id,
             product_id=product_id,
             quantity=quantity,
-            unit_price=float(product.price)
+            unit_price=product.price
         )
 
         self.receipt_repository.add_receipt_item(item)
