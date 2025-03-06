@@ -8,6 +8,7 @@ readme = "README.md"
 [tool.poetry.dependencies]
 python = "^3.12"
 coverage = "^7.6.1"
+uvicorn = "^0.34.0"
 
 [tool.poetry.group.dev.dependencies]
 pytest = "*"
@@ -15,6 +16,7 @@ pytest = "*"
 [tool.poetry.group.lint.dependencies]
 mypy = "*"
 ruff = "*"
+pydantic = "^2.5.0" 
 
 [tool.mypy]
 python_version = "3.12"
