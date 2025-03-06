@@ -1,8 +1,9 @@
 import sqlite3
-from typing import Dict, Any
+from typing import Any, Dict
 
-from fastapi import FastAPI
 import uvicorn
+from fastapi import FastAPI
+
 
 def setup() -> FastAPI:
     app = FastAPI()
@@ -25,5 +26,6 @@ def setup() -> FastAPI:
     app.state.services = services
     return app
 
+
 if __name__ == "__main__":
-    uvicorn.run(setup(), host="0.0.0.0", port=8000) # values could be taken out to .env
+    uvicorn.run(setup(), host="0.0.0.0", port=8000)  # values could be taken out to .env
