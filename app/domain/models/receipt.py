@@ -14,6 +14,7 @@ class ReceiptItem:
     receipt_id: UUID
 
     quantity: int
+    unit_price: Decimal  # Price per unit
     total_price: Decimal  # price * quantity
     final_price: Decimal  # Price after discounts
     discount: Decimal = Decimal("0.00")
@@ -23,13 +24,14 @@ class ReceiptItem:
                receipt_id: UUID,
                product_id: UUID,
                quantity: int,
-               unit_price: float) -> "ReceiptItem":
-        total = Decimal(str(unit_price)) * Decimal(quantity)
+               unit_price: Decimal) -> "ReceiptItem":
+        total = unit_price * Decimal(quantity)
         return cls(
             id=uuid4(),
             receipt_id=receipt_id,
             product_id=product_id,
             quantity=quantity,
+            unit_price=unit_price,
             total_price=total,
             final_price=total
         )
