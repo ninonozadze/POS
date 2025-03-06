@@ -1,6 +1,6 @@
 import sqlite3
 from datetime import datetime
-from typing import Optional
+from typing import Optional, List
 from uuid import UUID
 
 from app.domain.models.shift import Shift
@@ -89,3 +89,10 @@ class ShiftRepository(BaseRepository):
         query = f"SELECT MAX(shift_number) FROM {self.table_name}"
         max_number = self.cursor.execute(query).fetchone()[0]
         return (max_number or 0) + 1
+
+    def list(self) -> List[Shift]:
+        result: List[Shift] = []
+        rows = self._list_all()
+        for row in rows:
+            result.append(Shift(*row))
+        return result

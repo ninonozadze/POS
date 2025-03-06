@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Optional, List
 from uuid import UUID
 
 from app.domain.models.receipt import Receipt, ReceiptItem
@@ -82,3 +82,6 @@ class ReceiptService:
 
     def get_receipt(self, receipt_id: UUID) -> Optional[Receipt]:
         return self.receipt_repository.get_receipt(receipt_id)
+
+    def get_receipts_by_shift(self, shift_id: UUID) -> List[Receipt]:
+        return self.receipt_repository.get_open_receipts_by_shift(shift_id)
