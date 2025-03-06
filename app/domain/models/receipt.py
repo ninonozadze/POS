@@ -23,9 +23,8 @@ class ReceiptItem:
                receipt_id: UUID,
                product_id: UUID,
                quantity: int,
-               unit_price: float) \
-            -> "ReceiptItem":
-        total = unit_price * quantity
+               unit_price: float) -> "ReceiptItem":
+        total = Decimal(str(unit_price)) * Decimal(quantity)
         return cls(
             id=uuid4(),
             receipt_id=receipt_id,
