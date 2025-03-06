@@ -1,4 +1,4 @@
-from typing import List, Dict
+from typing import Dict, List, Optional
 from uuid import UUID
 
 from app.domain.campaigns.campaign_strategy import CampaignStrategy

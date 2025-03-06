@@ -1,10 +1,8 @@
 from datetime import datetime
-from decimal import Decimal
-from typing import List, Optional, Dict, Any, Type, Union
-from uuid import UUID
+from typing import Any, Dict, Optional
 
-from app.domain.campaigns.campaign_strategy import CampaignStrategy
 from app.domain.campaigns.buy_n_get_n_campaign import BuyNGetNCampaign
+from app.domain.campaigns.campaign_strategy import CampaignStrategy
 from app.domain.campaigns.combo_campaign import ComboCampaign
 from app.domain.campaigns.discount_campaign import DiscountCampaign
 
@@ -24,7 +22,8 @@ class CampaignFactory:
         Create a campaign of the specified type with the given parameters.
 
         Args:
-            campaign_type: Type of campaign to create ('buy_n_get_n', 'combo', 'discount')
+            campaign_type: Type of campaign to create
+            ('buy_n_get_n', 'combo', 'discount')
             name: Name of the campaign
             start_date: Start date of the campaign
             end_date: End date of the campaign
@@ -34,7 +33,8 @@ class CampaignFactory:
             An instance of the specified campaign type
 
         Raises:
-            ValueError: If the campaign type is unknown or required parameters are missing
+            ValueError: If the campaign type is unknown
+            or required parameters are missing
         """
         campaign_type = campaign_type.lower()
 
@@ -105,17 +105,22 @@ class CampaignFactory:
             **kwargs: Any
     ) -> DiscountCampaign:
         """Create a Discount campaign"""
-        # For discount campaigns, we need to check that at least one discount type is provided
+        # For discount campaigns, we need to check that
+        # at least one discount type is provided
         if not any(k in kwargs for k in ["product_ids", "threshold_amount"]):
-            raise ValueError("Discount campaign requires either product_ids or threshold_amount")
+            raise ValueError("Discount campaign requires either "
+                             "product_ids or threshold_amount")
 
         # Product-specific discount checks
         if "product_ids" in kwargs and "discount_percentage" not in kwargs:
-            raise ValueError("discount_percentage is required when product_ids is provided")
+            raise ValueError("discount_percentage is required "
+                             "when product_ids is provided")
 
         # Threshold-based discount checks
-        if "threshold_amount" in kwargs and "threshold_discount_percentage" not in kwargs:
-            raise ValueError("threshold_discount_percentage is required when threshold_amount is provided")
+        if ("threshold_amount" in kwargs and
+                "threshold_discount_percentage" not in kwargs):
+            raise ValueError("threshold_discount_percentage is required "
+                             "when threshold_amount is provided")
 
         # Extract parameters
         product_ids = kwargs.get("product_ids")
@@ -134,8 +139,10 @@ class CampaignFactory:
         )
 
     @staticmethod
-    def _validate_required_params(required_params: set, provided_params: Dict[str, Any]) -> None:
+    def _validate_required_params(required_params: set,
+                                  provided_params: Dict[str, Any]) -> None:
         """Validate that all required parameters are provided"""
         missing_params = required_params - set(provided_params.keys())
         if missing_params:
-            raise ValueError(f"Missing required parameters: {', '.join(missing_params)}")
+            raise ValueError(f"Missing required parameters: "
+                             f"{', '.join(missing_params)}")

@@ -4,7 +4,7 @@ from typing import Optional
 from uuid import UUID
 
 from app.domain.campaigns.campaign_strategy import CampaignStrategy
-from app.domain.models.receipt import Receipt
+from app.domain.models.receipt import Receipt, ReceiptItem
 
 
 class BuyNGetNCampaign(CampaignStrategy):
@@ -30,7 +30,8 @@ class BuyNGetNCampaign(CampaignStrategy):
             return
 
         for item in receipt.items:
-            if item.product_id == self.product_id and item.quantity >= self.required_quantity:
+            if (item.product_id == self.product_id and
+                    item.quantity >= self.required_quantity):
                 free_item = ReceiptItem.create(
                     receipt_id=receipt.id,
                     product_id=self.product_id,

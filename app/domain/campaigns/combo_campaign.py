@@ -8,7 +8,8 @@ from app.domain.models.receipt import Receipt
 
 
 class ComboCampaign(CampaignStrategy):
-    """Applies a discount to the entire receipt if certain products are bought together"""
+    """Applies a discount to the entire receipt
+    if certain products are bought together"""
 
     def __init__(self,
                  name: str,

@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from datetime import datetime
 from typing import Optional
-from uuid import UUID, uuid4
+from uuid import uuid4
 
 from app.domain.models.receipt import Receipt
 
@@ -9,7 +9,10 @@ from app.domain.models.receipt import Receipt
 class CampaignStrategy(ABC):
     """Abstract base class for different campaign strategies"""
 
-    def __init__(self, name: str, start_date: datetime, end_date: Optional[datetime] = None):
+    def __init__(self,
+                 name: str,
+                 start_date: datetime,
+                 end_date: Optional[datetime] = None):
         self.id = uuid4()
         self.name = name
         self.start_date = start_date
