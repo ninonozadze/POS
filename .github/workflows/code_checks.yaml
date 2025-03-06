@@ -32,7 +32,7 @@ jobs:
       - name: Install dependencies with Poetry
         run: |
           poetry install --with lint,dev
-
+          
       - name: Run Ruff (Autofix)
         run: poetry run ruff check . --fix --output-format=github
 
