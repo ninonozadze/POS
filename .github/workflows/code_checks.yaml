@@ -25,19 +25,16 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install Poetry
+      - name: Install dependencies from requirements
         run: |
-          pip install poetry
-
-      - name: Install dependencies with Poetry
-        run: |
-          poetry install --with lint,dev
+          pip install -r requirements.txt
+          pip install ruff mypy==1.8.0
 
       - name: Run Ruff (Autofix)
-        run: poetry run ruff check . --fix --output-format=github
+        run: ruff check . --fix --output-format=github
 
       - name: Run Mypy (Type Checking)
-        run: poetry run mypy .
+        run: mypy .
 
       - name: Commit and Push Fixes
         run: |
