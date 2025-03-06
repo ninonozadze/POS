@@ -19,3 +19,6 @@
 - [N] **DL-0008**: Campaigns [4-6]
 
 - [M] **DL-0009**: Reports [7, 12]
+
+### SETUP
+- [X] **S-0001**: Run Server
