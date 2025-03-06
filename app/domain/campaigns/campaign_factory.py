@@ -1,8 +1,8 @@
 from datetime import datetime
 from typing import Any, Dict, Optional
 
-from app.domain.campaigns.buy_n_get_n_campaign import BuyNGetNCampaign
 from app.domain.campaigns.campaign_strategy import CampaignStrategy
+from app.domain.campaigns.buy_n_get_n_campaign import BuyNGetNCampaign
 from app.domain.campaigns.combo_campaign import ComboCampaign
 from app.domain.campaigns.discount_campaign import DiscountCampaign
 
