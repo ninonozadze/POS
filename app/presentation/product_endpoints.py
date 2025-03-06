@@ -1,15 +1,15 @@
 import sqlite3
 from decimal import Decimal
-from typing import Any, Dict, List, Optional, Union, cast
+from typing import Any, Dict, List
 from uuid import UUID
 
 from fastapi import APIRouter, Body, Depends
 from fastapi.responses import JSONResponse
 
 from app.domain.dto.product_dto import CreateProductRequest
+from app.domain.models.product import Product
 from app.infra.repositories.product_repository import ProductRepository
 from app.service.product_service import ProductService
-from app.domain.models.product import Product
 
 # to be included in main router
 products_api = APIRouter()
@@ -24,7 +24,7 @@ def product_service() -> ProductService:
     return ProductService(repo)
 
 
-@products_api.post("")  # type: ignore
+@products_api.post("")
 def create_products(
     request: CreateProductRequest, service: ProductService = Depends(product_service)
 ) -> JSONResponse:
@@ -43,14 +43,14 @@ def create_products(
     return JSONResponse(status_code=status_code, content=content)
 
 
-@products_api.get("")  # type: ignore
+@products_api.get("")
 def list_products(service: ProductService = Depends(product_service)) -> JSONResponse:
     products: List[Product] = service.list_products()
     content: Dict[str, List[Product]] = {"products": products}
     return JSONResponse(status_code=200, content=content)
 
 
-@products_api.get("/{id}")  # type: ignore
+@products_api.get("/{id}")
 def get_product(
     product_id: UUID, service: ProductService = Depends(product_service)
 ) -> JSONResponse:
@@ -73,7 +73,7 @@ def get_product(
     return JSONResponse(status_code=status_code, content=content)
 
 
-@products_api.patch("/{id}")  # type: ignore
+@products_api.patch("/{id}")
 def update_price(
     product_id: UUID,
     price: Decimal = Body(..., embed=True),
