@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import List, Optional
 from uuid import UUID
 
 from app.domain.models.shift import Shift
@@ -27,7 +27,7 @@ class ShiftService:
             raise ValueError(f"Shift {shift_id} not found")
 
         if shift.status.CLOSED:
-            raise ValueError(f"Shift {shift_id} is already closed")
+            raise AttributeError(f"Shift {shift_id} is already closed")
 
         shift.close()
         self.shift_repository.update_shift(shift)
@@ -39,3 +39,6 @@ class ShiftService:
 
     def get_open_shift_by_cashier(self, cashier_id: UUID) -> Optional[Shift]:
         return self.shift_repository.get_open_shift_by_cashier(cashier_id)
+
+    def list_shifts(self) -> List[Shift]:
+        return self.shift_repository.list()
