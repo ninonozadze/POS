@@ -139,7 +139,7 @@ class CampaignFactory:
         )
 
     @staticmethod
-    def _validate_required_params(required_params: set,
+    def _validate_required_params(required_params: set[Any],
                                   provided_params: Dict[str, Any]) -> None:
         """Validate that all required parameters are provided"""
         missing_params = required_params - set(provided_params.keys())
