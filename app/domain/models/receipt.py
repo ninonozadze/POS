@@ -69,8 +69,14 @@ class Receipt:
         self.recalculate_totals()
 
     def recalculate_totals(self) -> None:
-        self.total_price = sum((item.total_price for item in self.items), Decimal("0.00"))
-        self.final_price = sum((item.final_price for item in self.items), Decimal("0.00"))
+        self.total_price = sum(
+            (item.total_price for item in self.items),
+            Decimal("0.00")
+        )
+        self.final_price = sum(
+            (item.final_price for item in self.items),
+            Decimal("0.00")
+        )
 
     def close(self) -> None:
         self.is_closed = True
