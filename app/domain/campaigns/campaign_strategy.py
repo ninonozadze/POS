@@ -1,11 +1,12 @@
 from abc import ABC, abstractmethod
+from decimal import Decimal
+from uuid import UUID
 from typing import List
 from models import Product, ReceiptItem, Receipt
 
-class Campaign(ABC):
-    def __init__(self, name: str, is_active: bool = True):
-        self.name = name
-        self.is_active = is_active
+
+class CampaignStrategy(ABC):
+    """Abstract base class for different campaign strategies"""
 
     @abstractmethod
     def apply(self, receipt: Receipt) -> None:
