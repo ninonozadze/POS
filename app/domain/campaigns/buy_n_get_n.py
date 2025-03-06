@@ -1,3 +1,9 @@
+from uuid import UUID
+
+from app.domain.campaigns.campaign_strategy import CampaignStrategy
+from app.domain.models.receipt import Receipt
+
+
 class BuyNGetNCampaign(CampaignStrategy):
     """Buy N items and get N for free"""
 

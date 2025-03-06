@@ -1,3 +1,9 @@
+from typing import List
+
+from app.domain.campaigns.campaign_strategy import CampaignStrategy
+from app.domain.models.receipt import Receipt
+
+
 class CampaignManager:
     """Manages and applies multiple campaigns"""
 

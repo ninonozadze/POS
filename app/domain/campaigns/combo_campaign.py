@@ -1,3 +1,11 @@
+from decimal import Decimal
+from typing import List
+from uuid import UUID
+
+from app.domain.campaigns.campaign_strategy import CampaignStrategy
+from app.domain.models.receipt import Receipt
+
+
 class ComboCampaign(CampaignStrategy):
     """Applies a discount if certain products are bought together"""
 

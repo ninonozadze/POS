@@ -1,9 +1,17 @@
+from decimal import Decimal
+from typing import List
+from uuid import UUID
+
+from app.domain.campaigns.campaign_strategy import CampaignStrategy
+from app.domain.models.receipt import Receipt
+
+
 class DiscountCampaign(CampaignStrategy):
     """Applies a percentage discount to specific products or the whole receipt"""
 
     def __init__(self, product_ids: List[UUID], discount_percentage: Decimal):
         self.product_ids = product_ids
-        self.discount_percentage = discount_percentage / Decimal("100.00")
+        self.discount_percentage = discount_percentage / Decimal("100")
 
     def apply(self, receipt: Receipt) -> None:
         total_discount = Decimal("0.00")

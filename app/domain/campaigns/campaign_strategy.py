@@ -1,8 +1,6 @@
 from abc import ABC, abstractmethod
-from decimal import Decimal
-from uuid import UUID
-from typing import List
-from models import Product, ReceiptItem, Receipt
+
+from models import Receipt
 
 
 class CampaignStrategy(ABC):

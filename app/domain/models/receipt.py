@@ -1,7 +1,7 @@
 from dataclasses import dataclass, field
 from decimal import Decimal
+from typing import List
 from uuid import UUID
-from typing import List, Optional
 
 from app.domain.shared.currency import Currency
 
