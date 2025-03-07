@@ -12,7 +12,7 @@ from app.service.receipt_service import ReceiptService
 from app.service.shift_service import ShiftService
 
 
-def setup() -> FastAPI:
+def create_app() -> FastAPI:
     app = FastAPI()
 
     # Create connection factory
@@ -51,5 +51,7 @@ def setup() -> FastAPI:
     return app
 
 
+app = create_app()
+
 if __name__ == "__main__":
-    uvicorn.run(setup(), host="0.0.0.0", port=8000)  # values could be taken out to .env
+    uvicorn.run("app.__main__:app", host="0.0.0.0", port=8000, reload=True)
