@@ -6,23 +6,16 @@ from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 
 from app.domain.dto.shift_dto import OpenShiftRequest
-from app.infra.repositories.shift_repository import ShiftRepository
+from app.infra.dependencies import get_shift_service
 from app.service.shift_service import ShiftService
 
 shifts_api = APIRouter()
 
 
-def shift_service() -> ShiftService:
-    conn = sqlite3.Connection("db.sqlite3")
-    conn.row_factory = sqlite3.Row
-    repo = ShiftRepository(conn)
-    repo.create_table()
-    return ShiftService(repo)
-
 @shifts_api.post("")
 def open_shift(
     request: OpenShiftRequest, 
-    service: ShiftService = Depends(shift_service)
+    service: ShiftService = Depends(get_shift_service)
 ) -> JSONResponse:
     try:
         shift = service.open_shift(request.cashier_id)
@@ -47,7 +40,7 @@ def open_shift(
 @shifts_api.post("/{shift_id}/close")
 def close_shift(
     shift_id: UUID,
-    service: ShiftService = Depends(shift_service)
+    service: ShiftService = Depends(get_shift_service)
 ) -> JSONResponse:
     try:
         shift = service.close_shift(shift_id)
@@ -73,7 +66,7 @@ def close_shift(
 @shifts_api.get("/{shift_id}")
 def get_shift(
     shift_id: UUID,
-    service: ShiftService = Depends(shift_service)
+    service: ShiftService = Depends(get_shift_service)
 ) -> JSONResponse:
     try:
         shift = service.get_shift(shift_id)

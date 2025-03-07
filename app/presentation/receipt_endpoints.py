@@ -11,33 +11,11 @@ from app.domain.dto.receipt_dto import (
     CreateReceiptRequest,
 )
 from app.domain.models.receipt import Receipt, ReceiptItem
-from app.infra.repositories.product_repository import ProductRepository
-from app.infra.repositories.receipt_repository import ReceiptRepository
-from app.infra.repositories.shift_repository import ShiftRepository
+from app.infra.dependencies import get_receipt_service
 from app.service.receipt_service import ReceiptService
-from app.service.shift_service import ShiftService
 
 receipts_api = APIRouter()
 
-def shift_service() -> ShiftService:
-    conn = sqlite3.Connection("db.sqlite3")
-    conn.row_factory = sqlite3.Row
-    repo = ShiftRepository(conn)
-    repo.create_table()
-    return ShiftService(repo)
-
-
-def receipt_service() -> ReceiptService:
-    conn = sqlite3.Connection("db.sqlite3")
-    conn.row_factory = sqlite3.Row
-
-    receipt_repo = ReceiptRepository(conn)
-    receipt_repo.create_tables()
-
-    product_repo = ProductRepository(conn)
-    product_repo.create_table()
-
-    return ReceiptService(receipt_repo, product_repo, shift_service())
 
 def format_receipt_item(item: ReceiptItem) -> Dict[str, Any]:
     return {
@@ -66,7 +44,7 @@ def format_receipt_data(receipt: Receipt) -> Dict[str, Any]:
 @receipts_api.post("")
 def create_receipt(
         request: CreateReceiptRequest,
-        service: ReceiptService = Depends(receipt_service)
+        service: ReceiptService = Depends(get_receipt_service)
 ) -> JSONResponse:
     try:
         receipt = service.create_receipt(request.cashier_id, request.customer_id)
@@ -86,7 +64,7 @@ def create_receipt(
 def add_item_to_receipt(
         receipt_id: UUID,
         request: AddItemRequest,
-        service: ReceiptService = Depends(receipt_service)
+        service: ReceiptService = Depends(get_receipt_service)
 ) -> JSONResponse:
     try:
         receipt = service.add_item_to_receipt(
@@ -111,7 +89,7 @@ def add_item_to_receipt(
 def close_receipt(
         receipt_id: UUID,
         request: CloseReceiptRequest,
-        service: ReceiptService = Depends(receipt_service)
+        service: ReceiptService = Depends(get_receipt_service)
 ) -> JSONResponse:
     try:
         receipt = service.close_receipt(receipt_id, request.currency)
@@ -131,7 +109,7 @@ def close_receipt(
 @receipts_api.get("/{receipt_id}")
 def get_receipt(
         receipt_id: UUID,
-        service: ReceiptService = Depends(receipt_service)
+        service: ReceiptService = Depends(get_receipt_service)
 ) -> JSONResponse:
     try:
         receipt = service.get_receipt(receipt_id)
