@@ -10,4 +10,6 @@ class Product:
     price: Decimal
 
     def update_price(self, new_price: Decimal) -> None:
+        if new_price < 0:
+            return
         self.price = new_price
