@@ -29,16 +29,6 @@ class TestShift(unittest.TestCase):
         self.assertEqual(shift.status, Status.CLOSED)
         self.assertIsInstance(shift.end_time, datetime)
 
-    def test_close_shift_copy_error(self) -> None:
-        cashier_id = uuid4()
-        shift_number = 1
-        shift = Shift.create(cashier_id, shift_number)
-
-        shift.close()
-
-        self.assertEqual(shift.status, Status.OPEN)
-        self.assertIsInstance(shift.end_time, datetime)
-
-
+    
 if __name__ == "__main__":
     unittest.main()
