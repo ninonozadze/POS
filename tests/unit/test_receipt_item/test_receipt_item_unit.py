@@ -52,7 +52,8 @@
 #         self.assertEqual(str(context.exception), "Quantity cannot be negative.")
 #
 #     def test_create_negative_unit_price(self) -> None:
-#         """Test creating a ReceiptItem with negative unit price should raise an error"""
+#         """Test creating a ReceiptItem with
+#         negative unit price should raise an error"""
 #         with self.assertRaises(ValueError) as context:
 #             ReceiptItem.create(
 #                 receipt_id=self.receipt_id,
