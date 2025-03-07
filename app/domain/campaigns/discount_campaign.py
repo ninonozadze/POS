@@ -25,13 +25,11 @@ class DiscountCampaign(CampaignStrategy):
     ):
         super().__init__(name, start_date, end_date)
 
-        # Product-specific discount properties
         self.product_ids = product_ids or []
         self.discount_percentage = None
         if discount_percentage is not None:
             self.discount_percentage = discount_percentage / 100
 
-        # Threshold-based discount properties
         self.threshold_amount = threshold_amount
         self.threshold_discount_percentage = None
         if threshold_discount_percentage is not None:
@@ -39,18 +37,15 @@ class DiscountCampaign(CampaignStrategy):
                     threshold_discount_percentage / 100
             )
 
-        # Validate that at least one discount type is configured
         if (not self.product_ids and self.discount_percentage is None and
                 self.threshold_amount is None and
                 self.threshold_discount_percentage is None):
             raise ValueError("At least one discount type must be configured")
 
-        # Validate product discount configuration
         if (bool(self.product_ids) != bool(self.discount_percentage)):
             raise ValueError("Both product_ids and discount_percentage "
                              "must be provided for product discounts")
 
-        # Validate threshold discount configuration
         if (bool(self.threshold_amount) != bool(self.threshold_discount_percentage)):
             raise ValueError(
                 "Both threshold_amount and threshold_discount_percentage "
@@ -59,11 +54,8 @@ class DiscountCampaign(CampaignStrategy):
     def apply(self, receipt: Receipt) -> None:
         """Apply both product-specific and threshold-based discounts to the receipt"""
 
-        # apply product-specific discounts
         product_discount = self._apply_product_discounts(receipt)
-        # apply threshold-based discount if applicable
         threshold_discount = self._apply_threshold_discount(receipt)
-        # apply the total discount to the receipt
         total_discount = product_discount + threshold_discount
         if total_discount > 0:
             receipt.apply_discount(total_discount)
