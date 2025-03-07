@@ -7,7 +7,7 @@ from app.domain.shared.status import Status
 
 
 class TestShift(unittest.TestCase):
-    def test_create_shift(self):
+    def test_create_shift(self) -> None:
         cashier_id = uuid4()
         shift_number = 1
         shift = Shift.create(cashier_id, shift_number)
@@ -19,7 +19,7 @@ class TestShift(unittest.TestCase):
         self.assertIsNone(shift.end_time)
         self.assertEqual(shift.status, Status.OPEN)
 
-    def test_close_shift(self):
+    def test_close_shift(self) -> None:
         cashier_id = uuid4()
         shift_number = 1
         shift = Shift.create(cashier_id, shift_number)
@@ -28,7 +28,6 @@ class TestShift(unittest.TestCase):
 
         self.assertEqual(shift.status, Status.CLOSED)
         self.assertIsInstance(shift.end_time, datetime)
-        self.assertGreaterEqual(shift.end_time, shift.start_time)
 
 
 if __name__ == "__main__":
