@@ -8,25 +8,15 @@ from fastapi.responses import JSONResponse
 
 from app.domain.dto.product_dto import CreateProductRequest
 from app.domain.models.product import Product
-from app.infra.repositories.product_repository import ProductRepository
+from app.infra.dependencies import products_service
 from app.service.product_service import ProductService
 
 # to be included in main router
 products_api = APIRouter()
 
-
-def product_service() -> ProductService:
-    # Temporary solution by creating connection locally
-    conn = sqlite3.Connection("db.sqlite3")
-    conn.row_factory = sqlite3.Row
-    repo = ProductRepository(conn)
-    repo.create_table()
-    return ProductService(repo)
-
-
 @products_api.post("")
 def create_products(
-    request: CreateProductRequest, service: ProductService = Depends(product_service)
+    request: CreateProductRequest, service: ProductService = Depends(products_service)
 ) -> JSONResponse:
     try:
         product = service.add_product(name=request.name, price=request.price)
@@ -44,7 +34,7 @@ def create_products(
 
 
 @products_api.get("")
-def list_products(service: ProductService = Depends(product_service)) -> JSONResponse:
+def list_products(service: ProductService = Depends(products_service)) -> JSONResponse:
     products: List[Product] = service.list_products()
     content: Dict[str, List[Product]] = {"products": products}
     return JSONResponse(status_code=200, content=content)
@@ -52,7 +42,7 @@ def list_products(service: ProductService = Depends(product_service)) -> JSONRes
 
 @products_api.get("/{id}")
 def get_product(
-    product_id: UUID, service: ProductService = Depends(product_service)
+    product_id: UUID, service: ProductService = Depends(products_service)
 ) -> JSONResponse:
     product = service.get_product(product_id)
     if product is None:
@@ -77,7 +67,7 @@ def get_product(
 def update_price(
     product_id: UUID,
     price: Decimal = Body(..., embed=True),
-    service: ProductService = Depends(product_service),
+    service: ProductService = Depends(products_service),
 ) -> JSONResponse:
     try:
         service.update_price(product_id, price)

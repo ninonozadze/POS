@@ -1,11 +1,12 @@
 import sqlite3
-from typing import Any, Dict
+from typing import Any, Dict, Callable
 from uuid import UUID
 
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 
 from app.domain.shared.status import Status
+from app.infra.dependencies import get_db_connection
 from app.infra.repositories.product_repository import ProductRepository
 from app.infra.repositories.receipt_repository import ReceiptRepository
 from app.infra.repositories.shift_repository import ShiftRepository
@@ -16,23 +17,15 @@ reports_api = APIRouter()
 
 
 def shift_service() -> ShiftService:
-    conn = sqlite3.Connection("db.sqlite3")
-    conn.row_factory = sqlite3.Row
-    repo = ShiftRepository(conn)
-    repo.create_table()
+    conn_factory = get_db_connection()
+    repo = ShiftRepository(conn_factory)
     return ShiftService(repo)
 
 
 def receipt_service() -> ReceiptService:
-    conn = sqlite3.Connection("db.sqlite3")
-    conn.row_factory = sqlite3.Row
-
-    receipt_repo = ReceiptRepository(conn)
-    receipt_repo.create_tables()
-
-    product_repo = ProductRepository(conn)
-    product_repo.create_table()
-
+    conn_factory = get_db_connection()
+    receipt_repo = ReceiptRepository(conn_factory)
+    product_repo = ProductRepository(conn_factory)
     return ReceiptService(receipt_repo, product_repo, shift_service())
 
 
