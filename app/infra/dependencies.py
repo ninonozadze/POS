@@ -17,14 +17,14 @@ def get_db_connection() -> Callable[[], sqlite3.Connection]:
     return create_connection
 
 
-def products_service(request: Request) -> ProductService:
+def get_products_service(request: Request) -> ProductService:
     service: ProductService = request.app.state.services["product"]
     return service
 
-def receipt_service(request: Request) -> ReceiptService:
+def get_receipt_service(request: Request) -> ReceiptService:
     service: ReceiptService = request.app.state.services["receipt"]
     return service
 
-def shift_service(request: Request) -> ShiftService:
+def get_shift_service(request: Request) -> ShiftService:
     service: ShiftService = request.app.state.services["shift"]
     return service

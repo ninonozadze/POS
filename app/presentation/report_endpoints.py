@@ -5,34 +5,19 @@ from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 
 from app.domain.shared.status import Status
-from app.infra.dependencies import get_db_connection
-from app.infra.repositories.product_repository import ProductRepository
-from app.infra.repositories.receipt_repository import ReceiptRepository
-from app.infra.repositories.shift_repository import ShiftRepository
+from app.infra.dependencies import get_shift_service, \
+    get_receipt_service
 from app.service.receipt_service import ReceiptService
 from app.service.shift_service import ShiftService
 
 reports_api = APIRouter()
 
 
-def shift_service() -> ShiftService:
-    conn_factory = get_db_connection()
-    repo = ShiftRepository(conn_factory)
-    return ShiftService(repo)
-
-
-def receipt_service() -> ReceiptService:
-    conn_factory = get_db_connection()
-    receipt_repo = ReceiptRepository(conn_factory)
-    product_repo = ProductRepository(conn_factory)
-    return ReceiptService(receipt_repo, product_repo, shift_service())
-
-
 @reports_api.get("/x-report/{shift_id}")
 def get_x_report(
-    shift_id: UUID,
-    shifts: ShiftService = Depends(shift_service),
-    receipts: ReceiptService = Depends(receipt_service),
+        shift_id: UUID,
+        shifts: ShiftService = Depends(get_shift_service),
+        receipts: ReceiptService = Depends(get_receipt_service),
 ) -> JSONResponse:
     result = get_shift_report(shift_id, shifts, receipts)
     if result is None:
@@ -44,9 +29,9 @@ def get_x_report(
 
 @reports_api.post("/z-report/{shift_id}")
 def get_z_report(
-    shift_id: UUID,
-    shifts: ShiftService = Depends(shift_service),
-    receipts: ReceiptService = Depends(receipt_service),
+        shift_id: UUID,
+        shifts: ShiftService = Depends(get_shift_service),
+        receipts: ReceiptService = Depends(get_receipt_service),
 ) -> JSONResponse:
     try:
         shifts.close_shift(shift_id)
@@ -61,8 +46,8 @@ def get_z_report(
 
 @reports_api.get("/sales")
 def get_sales(
-    shifts: ShiftService = Depends(shift_service),
-    receipts: ReceiptService = Depends(receipt_service),
+        shifts: ShiftService = Depends(get_shift_service),
+        receipts: ReceiptService = Depends(get_receipt_service),
 ) -> JSONResponse:
     all_shifts = shifts.list_shifts()
     n_shifts = 0
@@ -91,7 +76,7 @@ def get_sales(
 
 
 def get_shift_report(
-    shift_id: UUID, shifts: ShiftService, receipts: ReceiptService
+        shift_id: UUID, shifts: ShiftService, receipts: ReceiptService
 ) -> Dict[str, str | int | Dict[Any, Any]] | None:
     shift = shifts.get_shift(shift_id)
     if shift is None:
