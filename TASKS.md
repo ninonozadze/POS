@@ -21,10 +21,7 @@
 
 - [X] **DL-0009**: Reports [7, 12]
 
-### SETUP
 - [X] **S-0001**: Run Server
-
-### Unit and Integration Tests
 
 - [ ] **T-0000**: Unit and Integration Tests
 - [M] **T-0001**: Product Tests
