@@ -4,7 +4,8 @@ on:
   pull_request:
     branches:
       - main
-
+      - T-0000-tests
+      
 jobs:
   lint-and-typecheck:
     name: Run Ruff & Mypy
