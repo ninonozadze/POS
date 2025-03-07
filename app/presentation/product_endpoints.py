@@ -1,10 +1,10 @@
 import sqlite3
-from decimal import Decimal
 from typing import Any, Dict, List
 from uuid import UUID
 
 from fastapi import APIRouter, Body, Depends
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel
 
 from app.domain.dto.product_dto import CreateProductRequest
 from app.domain.models.product import Product
@@ -23,9 +23,10 @@ def create_products(
         status_code = 201
         content: Dict[str, Any] = {
             "name": product.name,
-            "price": float(product.price),
+            "price": product.price,
             "id": str(product.id)
         }
+
     except sqlite3.DatabaseError as e:
         status_code = 500
         content = {"error": {"message": str(e)}}
@@ -33,11 +34,16 @@ def create_products(
     return JSONResponse(status_code=status_code, content=content)
 
 
+class ListProductsResponse(BaseModel):
+    productList: List[Product]
+
 @products_api.get("")
 def list_products(service: ProductService = Depends(products_service)) -> JSONResponse:
     products: List[Product] = service.list_products()
-    content: Dict[str, List[Product]] = {"products": products}
-    return JSONResponse(status_code=200, content=content)
+    return JSONResponse(status_code=200,
+                        content=ListProductsResponse(
+                            productList=products
+                        ))
 
 
 @products_api.get("/{id}")
@@ -66,7 +72,7 @@ def get_product(
 @products_api.patch("/{id}")
 def update_price(
     product_id: UUID,
-    price: Decimal = Body(..., embed=True),
+    price: float = Body(..., embed=True),
     service: ProductService = Depends(products_service),
 ) -> JSONResponse:
     try:

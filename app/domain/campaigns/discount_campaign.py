@@ -1,5 +1,4 @@
 from datetime import datetime
-from decimal import Decimal
 from typing import List, Optional
 from uuid import UUID
 
@@ -20,9 +19,9 @@ class DiscountCampaign(CampaignStrategy):
             start_date: datetime,
             end_date: Optional[datetime] = None,
             product_ids: Optional[List[UUID]] = None,
-            discount_percentage: Optional[Decimal] = None,
-            threshold_amount: Optional[Decimal] = None,
-            threshold_discount_percentage: Optional[Decimal] = None
+            discount_percentage: Optional[float] = None,
+            threshold_amount: Optional[float] = None,
+            threshold_discount_percentage: Optional[float] = None
     ):
         super().__init__(name, start_date, end_date)
 
@@ -30,14 +29,14 @@ class DiscountCampaign(CampaignStrategy):
         self.product_ids = product_ids or []
         self.discount_percentage = None
         if discount_percentage is not None:
-            self.discount_percentage = discount_percentage / Decimal("100")
+            self.discount_percentage = discount_percentage / 100
 
         # Threshold-based discount properties
         self.threshold_amount = threshold_amount
         self.threshold_discount_percentage = None
         if threshold_discount_percentage is not None:
             self.threshold_discount_percentage = (
-                    threshold_discount_percentage / Decimal("100")
+                    threshold_discount_percentage / 100
             )
 
         # Validate that at least one discount type is configured
@@ -66,15 +65,15 @@ class DiscountCampaign(CampaignStrategy):
         threshold_discount = self._apply_threshold_discount(receipt)
         # apply the total discount to the receipt
         total_discount = product_discount + threshold_discount
-        if total_discount > Decimal("0"):
+        if total_discount > 0:
             receipt.apply_discount(total_discount)
 
-    def _apply_product_discounts(self, receipt: Receipt) -> Decimal:
+    def _apply_product_discounts(self, receipt: Receipt) -> float:
         """Apply discounts to specific products in the receipt"""
         if not self.product_ids or self.discount_percentage is None:
-            return Decimal("0")
+            return 0
 
-        total_discount = Decimal("0")
+        total_discount = 0.0
         for item in receipt.items:
             if item.product_id in self.product_ids:
                 item_discount = item.total_price * self.discount_percentage
@@ -84,12 +83,12 @@ class DiscountCampaign(CampaignStrategy):
 
         return total_discount
 
-    def _apply_threshold_discount(self, receipt: Receipt) -> Decimal:
+    def _apply_threshold_discount(self, receipt: Receipt) -> float:
         """Apply discount if total receipt amount exceeds the threshold"""
         if (self.threshold_amount is None or
                 self.threshold_discount_percentage is None or
                 receipt.total_price < self.threshold_amount):
-            return Decimal("0")
+            return 0
 
         threshold_discount = receipt.total_price * self.threshold_discount_percentage
 
