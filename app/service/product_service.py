@@ -14,7 +14,7 @@ class ProductService:
         product = Product(name=name, price=price, id=uuid4())
 
         res = self.product_repository.create_product(product)
-        if res is not None and res > 1:
+        if res is not None:
             return product
 
         raise sqlite3.DatabaseError(
