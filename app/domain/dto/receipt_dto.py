@@ -12,19 +12,28 @@ class CreateReceiptRequest(BaseModel):
 
 class AddItemRequest(BaseModel):
     product_id: UUID4
-    quantity: Annotated[int, conint(gt=0)]  # Positive integer
-
+    quantity: Annotated[int, conint(gt=0)]
 
 class CloseReceiptRequest(BaseModel):
     currency: Currency = Currency.GEL
+
+
+class ApplyDiscountRequest(BaseModel):
+    amount: float
+
+
+class UpdateItemQuantityRequest(BaseModel):
+    quantity: Annotated[int, conint(gt=0)]
 
 
 class ReceiptItemResponse(BaseModel):
     id: UUID4
     product_id: UUID4
     quantity: int
+    unit_price: float
     total_price: float
     final_price: float
+    discount: float = 0.0
 
 
 class ReceiptResponse(BaseModel):
@@ -36,4 +45,25 @@ class ReceiptResponse(BaseModel):
     final_price: float
     currency: Currency
     is_closed: bool
+    discount: float = 0.0
     items: List[ReceiptItemResponse]
+
+
+class ReceiptSummaryResponse(BaseModel):
+    id: UUID4
+    total_price: float
+    final_price: float
+    currency: Currency
+    is_closed: bool
+    discount: float = 0.0
+    item_count: int
+
+
+class CustomerReceiptResponse(BaseModel):
+    id: UUID4
+    total_price: float
+    final_price: float
+    currency: Currency
+    discount: float = 0.0
+    items: List[ReceiptItemResponse]
+    saved_amount: float

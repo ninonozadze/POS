@@ -10,8 +10,7 @@ from .base_repository import BaseRepository
 
 
 class ShiftRepository(BaseRepository):
-    def __init__(self,
-                 connection_factory: Callable[[], Connection]):
+    def __init__(self, connection_factory: Callable[[], Connection]):
         super().__init__(connection_factory, "shifts")
 
     def create_table(self) -> None:
@@ -41,20 +40,18 @@ class ShiftRepository(BaseRepository):
         )
 
     def get_shift(self, shift_id: UUID) -> Optional[Shift]:
-        result = self._read(str(shift_id))
-        if result is None:
+        row = self._read(str(shift_id))
+        if not row:
             return None
 
-        (id_str, shift_number, cashier_id_str,
-         start_time_str, end_time_str, status_str) = result
-
         return Shift(
-            id=UUID(id_str),
-            shift_number=shift_number,
-            cashier_id=UUID(cashier_id_str),
-            start_time=datetime.fromisoformat(start_time_str),
-            end_time=datetime.fromisoformat(end_time_str) if end_time_str else None,
-            status=Status(status_str)
+            id=UUID(row['id']),
+            shift_number=row['shift_number'],
+            cashier_id=UUID(row['cashier_id']),
+            start_time=datetime.fromisoformat(row['start_time']),
+            end_time=datetime.fromisoformat(row['end_time']) if row[
+                'end_time'] else None,
+            status=Status(row['status'])
         )
 
     def update_shift(self, shift: Shift) -> None:
@@ -75,31 +72,110 @@ class ShiftRepository(BaseRepository):
         if not row:
             return None
 
-        (id_str, shift_number, cashier_id_str,
-         start_time_str, end_time_str, status_str) = row
-
         return Shift(
-            id=UUID(id_str),
-            shift_number=shift_number,
-            cashier_id=UUID(cashier_id_str),
-            start_time=datetime.fromisoformat(start_time_str),
-            end_time=datetime.fromisoformat(end_time_str) if end_time_str else None,
-            status=Status(status_str)
+            id=UUID(row['id']),
+            shift_number=row['shift_number'],
+            cashier_id=UUID(row['cashier_id']),
+            start_time=datetime.fromisoformat(row['start_time']),
+            end_time=datetime.fromisoformat(row['end_time']) if row[
+                'end_time'] else None,
+            status=Status(row['status'])
         )
 
     def get_next_shift_number(self) -> int:
-        query = f"SELECT MAX(shift_number) FROM {self.table_name}"
+        query = f"SELECT MAX(shift_number) as max_number FROM {self.table_name}"
 
         with self.get_connection() as conn:
             cursor = conn.cursor()
             result = cursor.execute(query).fetchone()
-            max_number = int(result[0] if result and result[0] is not None else 0)
+            max_number = int(result['max_number'] if result and result[
+                'max_number'] is not None else 0)
 
         return max_number + 1
 
     def list(self) -> List[Shift]:
-        result: List[Shift] = []
         rows = self._list_all()
+        result: List[Shift] = []
+
         for row in rows:
-            result.append(Shift(*row))
+            shift = Shift(
+                id=UUID(row['id']),
+                shift_number=row['shift_number'],
+                cashier_id=UUID(row['cashier_id']),
+                start_time=datetime.fromisoformat(row['start_time']),
+                end_time=datetime.fromisoformat(row['end_time']) if row[
+                    'end_time'] else None,
+                status=Status(row['status'])
+            )
+            result.append(shift)
+
         return result
+
+    def get_shifts_by_cashier(self, cashier_id: UUID) -> List[Shift]:
+        query = f"SELECT * FROM {self.table_name} WHERE cashier_id = ?"
+
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            rows = cursor.execute(query, (str(cashier_id),)).fetchall()
+
+            shifts = []
+            for row in rows:
+                shift = Shift(
+                    id=UUID(row['id']),
+                    shift_number=row['shift_number'],
+                    cashier_id=UUID(row['cashier_id']),
+                    start_time=datetime.fromisoformat(row['start_time']),
+                    end_time=datetime.fromisoformat(row['end_time']) if row[
+                        'end_time'] else None,
+                    status=Status(row['status'])
+                )
+                shifts.append(shift)
+
+            return shifts
+
+    def get_shifts_by_status(self, status: Status) -> List[Shift]:
+        query = f"SELECT * FROM {self.table_name} WHERE status = ?"
+
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            rows = cursor.execute(query, (status.value,)).fetchall()
+
+            shifts = []
+            for row in rows:
+                shift = Shift(
+                    id=UUID(row['id']),
+                    shift_number=row['shift_number'],
+                    cashier_id=UUID(row['cashier_id']),
+                    start_time=datetime.fromisoformat(row['start_time']),
+                    end_time=datetime.fromisoformat(row['end_time']) if row[
+                        'end_time'] else None,
+                    status=Status(row['status'])
+                )
+                shifts.append(shift)
+
+            return shifts
+
+    def get_shifts_by_date_range(self, start_date: datetime, end_date: datetime) -> \
+    List[Shift]:
+        query = f"""SELECT * FROM {self.table_name} 
+                  WHERE start_time >= ? AND start_time <= ?"""
+
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            rows = cursor.execute(query, (
+            start_date.isoformat(), end_date.isoformat())).fetchall()
+
+            shifts = []
+            for row in rows:
+                shift = Shift(
+                    id=UUID(row['id']),
+                    shift_number=row['shift_number'],
+                    cashier_id=UUID(row['cashier_id']),
+                    start_time=datetime.fromisoformat(row['start_time']),
+                    end_time=datetime.fromisoformat(row['end_time']) if row[
+                        'end_time'] else None,
+                    status=Status(row['status'])
+                )
+                shifts.append(shift)
+
+            return shifts
