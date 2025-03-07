@@ -23,3 +23,9 @@
 
 ### SETUP
 - [X] **S-0001**: Run Server
+
+### TESTS
+
+- [X] **T-0000**: Tests
+- [M] **T-0001**: Product Tests
+- [N] **T-0002**: Shift Tests
