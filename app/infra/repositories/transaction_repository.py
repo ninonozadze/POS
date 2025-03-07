@@ -1,10 +1,10 @@
 import uuid
 from datetime import datetime
 from sqlite3 import Connection
-from typing import Callable
+from typing import Callable, Optional
 
-from ...domain.shared.currency import Currency
-from .base_repository import BaseRepository
+from app.domain.shared.currency import Currency
+from app.infra.repositories.base_repository import BaseRepository
 
 
 class TransactionRepository(BaseRepository):
@@ -14,27 +14,30 @@ class TransactionRepository(BaseRepository):
 
     def create_table(self) -> None:
         query = """
-        CREATE TABLE IF NOT EXISTS shifts (
+        CREATE TABLE IF NOT EXISTS transactions (
             id TEXT NOT NULL PRIMARY KEY,
             customer_id TEXT,
-            receipt_id TEXT,
-            currency TEXT,
-            amount real NOT NULL,
-            transaction_date TEXT
+            receipt_id TEXT NOT NULL,
+            currency TEXT NOT NULL,
+            amount REAL NOT NULL,
+            transaction_date TEXT NOT NULL,
+            FOREIGN KEY (receipt_id) REFERENCES receipts (id)
         )
         """
         with self.get_connection() as conn:
             conn.execute(query)
 
     def create_transaction(self,
-                           customer_id: uuid.UUID | None,
                            receipt_id: uuid.UUID,
-                           currency: Currency,
                            amount: float,
-                           transaction_date: datetime =
-                           datetime.now()
-                           ) ->  None:
-        self._create(
+                           currency: Currency,
+                           customer_id: Optional[uuid.UUID] = None,
+                           transaction_date: Optional[datetime] = None
+                           ) -> int | None:
+        if transaction_date is None:
+            transaction_date = datetime.now()
+
+        return self._create(
             ("id",
              "customer_id",
              "receipt_id",
@@ -42,12 +45,11 @@ class TransactionRepository(BaseRepository):
              "amount",
              "transaction_date"),
             (
-                uuid.uuid4(),
-                customer_id,
-                receipt_id,
-                currency,
+                str(uuid.uuid4()),
+                str(customer_id) if customer_id else None,
+                str(receipt_id),
+                currency.value,
                 amount,
-                str(transaction_date)
+                transaction_date.isoformat()
             )
         )
-
