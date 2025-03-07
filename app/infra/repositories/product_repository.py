@@ -1,9 +1,10 @@
 from decimal import Decimal
 from sqlite3 import Connection
-from typing import List, Optional, Callable
+from typing import Callable, List, Optional
 from uuid import UUID
 
 from app.domain.models.product import Product
+
 from .base_repository import BaseRepository
 
 

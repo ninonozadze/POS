@@ -1,7 +1,6 @@
-import sqlite3
 from datetime import datetime
 from sqlite3 import Connection
-from typing import List, Optional, Callable
+from typing import Callable, List, Optional
 from uuid import UUID
 
 from app.domain.models.shift import Shift

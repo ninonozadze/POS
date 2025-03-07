@@ -1,5 +1,4 @@
-import sqlite3
-from typing import Any, Dict, Callable
+from typing import Any, Dict
 from uuid import UUID
 
 from fastapi import APIRouter, Depends

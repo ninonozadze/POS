@@ -1,7 +1,7 @@
 import sqlite3
 from contextlib import contextmanager
 from sqlite3 import Connection, Row
-from typing import Any, Tuple, Generator, Callable
+from typing import Any, Callable, Generator, Tuple
 
 
 class BaseRepository:
