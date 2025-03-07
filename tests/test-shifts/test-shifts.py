@@ -1,8 +1,9 @@
 import unittest
-from uuid import UUID, uuid4
 from datetime import datetime
-from app.domain.shared.status import Status
+from uuid import UUID, uuid4
+
 from app.domain.models.shift import Shift
+from app.domain.shared.status import Status
 
 
 class TestShift(unittest.TestCase):
