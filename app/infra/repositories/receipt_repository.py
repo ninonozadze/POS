@@ -1,12 +1,11 @@
 import sqlite3
 from decimal import Decimal
 from sqlite3 import Connection
-from typing import List, Optional, Callable
+from typing import Callable, List, Optional
 from uuid import UUID
 
 from app.domain.models.receipt import Receipt, ReceiptItem
 from app.domain.shared.currency import Currency
-
 from .base_repository import BaseRepository
 
 
@@ -145,7 +144,8 @@ class ReceiptRepository(BaseRepository):
     def get_open_receipts_by_shift(self, shift_id: UUID) -> List[Receipt]:
         with self.get_connection() as conn:
             cursor = conn.cursor()
-            query = f"SELECT * FROM {self.table_name} WHERE shift_id = ? AND is_closed = 0"
+            query = (f"SELECT * FROM {self.table_name} WHERE shift_id = ? AND "
+                     f"is_closed = 0")
             rows = cursor.execute(query, (str(shift_id),)).fetchall()
 
             receipts = []
