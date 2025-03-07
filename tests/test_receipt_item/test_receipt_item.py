@@ -73,7 +73,8 @@ class TestReceiptItem(unittest.TestCase):
         self.assertEqual(str(context.exception), "Discount cannot be negative.")
 
     def test_create_negative_final_price(self):
-        """Test creating a ReceiptItem that results in a negative final price after discount should raise an error"""
+        """Test creating a ReceiptItem that results in
+        a negative final price after discount should raise an error"""
         discount = 1000.0
         with self.assertRaises(ValueError) as context:
             ReceiptItem.create(
@@ -83,7 +84,8 @@ class TestReceiptItem(unittest.TestCase):
                 unit_price=self.unit_price,
                 discount=discount
             )
-        self.assertEqual(str(context.exception), "Final price cannot be negative after discount.")
+        self.assertEqual(str(context.exception),
+                         "Final price cannot be negative after discount.")
 
 if __name__ == "__main__":
     unittest.main()
