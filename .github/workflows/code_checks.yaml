@@ -4,8 +4,7 @@ on:
   pull_request:
     branches:
       - main
-      - T-0000-tests
-      
+
 jobs:
   lint-and-typecheck:
     name: Run Ruff & Mypy
@@ -44,3 +43,27 @@ jobs:
           git add .
           git commit -m "Apply Ruff autofixes" || echo "No changes to commit"
           git push origin HEAD:${{ github.head_ref }}  # Push to the source branch of the PR
+
+  run-tests:
+    name: Run Unit Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          ref: ${{ github.head_ref }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install pytest pytest-cov
+
+      - name: Run Unit Tests
+        run: pytest POS/tests/unit --cov=POS --cov-report=term-missing --maxfail=3
