@@ -416,3 +416,4 @@ class ReceiptRepository(BaseRepository):
                 receipts.append(receipt)
 
             return receipts
+

@@ -55,7 +55,7 @@ class CampaignService:
         if receipt.is_closed:
             return receipt
 
-        original_total = receipt.total_price
+        receipt.total_price
 
         self.manager.apply_campaigns(receipt)
 

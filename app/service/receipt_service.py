@@ -63,7 +63,7 @@ class ReceiptService:
     def update_receipt(self, receipt: Receipt) -> Receipt:
         self.receipt_repository.update_receipt(receipt)
         for item in receipt.items:
-            if item.is_new == True:
+            if item.is_new:
                 self.receipt_repository.add_receipt_item(item)
                 item.is_new = False
             else:
