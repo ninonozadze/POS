@@ -34,13 +34,10 @@ class CampaignManager:
 
     def apply_campaigns(self, receipt: Receipt) -> None:
         """Applies all active and valid campaigns to a receipt"""
-        # First calculate regular receipt totals
         receipt.recalculate_totals()
 
-        # Then apply campaigns
         active_campaigns = self.list_active_campaigns()
         for campaign in active_campaigns:
             campaign.apply(receipt)
 
-        # Recalculate totals after applying all campaigns
         receipt.recalculate_totals()

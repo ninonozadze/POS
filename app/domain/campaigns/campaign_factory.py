@@ -105,24 +105,20 @@ class CampaignFactory:
             **kwargs: Any
     ) -> DiscountCampaign:
         """Create a Discount campaign"""
-        # For discount campaigns, we need to check that
-        # at least one discount type is provided
+
         if not any(k in kwargs for k in ["product_ids", "threshold_amount"]):
             raise ValueError("Discount campaign requires either "
                              "product_ids or threshold_amount")
 
-        # Product-specific discount checks
         if "product_ids" in kwargs and "discount_percentage" not in kwargs:
             raise ValueError("discount_percentage is required "
                              "when product_ids is provided")
 
-        # Threshold-based discount checks
         if ("threshold_amount" in kwargs and
                 "threshold_discount_percentage" not in kwargs):
             raise ValueError("threshold_discount_percentage is required "
                              "when threshold_amount is provided")
 
-        # Extract parameters
         product_ids = kwargs.get("product_ids")
         discount_percentage = kwargs.get("discount_percentage")
         threshold_amount = kwargs.get("threshold_amount")

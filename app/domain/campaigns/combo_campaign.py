@@ -18,7 +18,6 @@ class ComboCampaign(CampaignStrategy):
                  end_date: Optional[datetime] = None):
         super().__init__(name, start_date, end_date)
 
-        # Validate parameters
         if len(product_ids) < 2:
             raise ValueError("Combo must include at least two products")
 
@@ -35,23 +34,17 @@ class ComboCampaign(CampaignStrategy):
         if not self.is_valid():
             return
 
-        # Get all product IDs in the receipt
         receipt_product_ids = {item.product_id for item in receipt.items}
 
-        # Check if all combo products are in the receipt
         if not self.product_ids.issubset(receipt_product_ids):
-            # Not all combo products are present, so don't apply discount
             return
 
-        # All combo products are present, apply discount to the entire receipt
         receipt_total = receipt.total_price
         discount_amount = receipt_total * self.discount_percentage
 
-        # Apply the discount to the entire receipt
         current_discount = receipt.discount
         receipt.apply_discount(current_discount + discount_amount)
 
-        # Update all items proportionally
         for item in receipt.items:
             item_proportion = item.total_price / receipt_total
             item_discount = discount_amount * item_proportion

@@ -24,13 +24,12 @@
 - [X] **S-0001**: Run Server
 
 ### Unit and Integration Tests
-- [ ] **T-0000**: Unit and Integration Tests
+- [X] **T-0000**: Unit and Integration Tests
 - - [X] **T-0001**: Product Tests
 - - [X] **T-0002**: Shift Tests
 - - [X] **T-0003**: Receipt Item Tests
 - - [X] **T-0004**: Receipt Tests
-- - [ ] **T-0005**: Report Tests
-- - [ ] **T-0006**: "Buy N Get N" Campaign Tests
-- - [ ] **T-0007**: "Discount" Campaign Tests
-- - [ ] **T-0008**: "Combo" Campaign Tests
+- - [X] **T-0005**: "Buy N Get N" Campaign Tests
+- - [X] **T-0006**: "Discount" Campaign Tests
+- - [X] **T-0007**: "Combo" Campaign Tests
 

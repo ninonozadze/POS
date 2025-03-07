@@ -19,7 +19,6 @@ class BuyNGetNCampaign(CampaignStrategy):
         self.product_id = product_id
         self.required_quantity = required_quantity
 
-        # Validate parameters
         if required_quantity <= 0:
             raise ValueError("Required quantity must be positive")
 
