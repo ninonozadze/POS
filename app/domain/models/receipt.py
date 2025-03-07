@@ -32,8 +32,22 @@ class ReceiptItem:
                receipt_id: UUID,
                product_id: UUID,
                quantity: int,
-               unit_price: float) -> "ReceiptItem":
+               unit_price: float,
+               discount: float = 0.0) -> "ReceiptItem":
+
+        if quantity < 0:
+            raise ValueError("Quantity cannot be negative.")
+        if unit_price < 0:
+            raise ValueError("Unit price cannot be negative.")
+        if discount < 0:
+            raise ValueError("Discount cannot be negative.")
+
         total = unit_price * float(quantity)
+        final_price = total - discount
+
+        if final_price < 0:
+            raise ValueError("Final price cannot be negative after discount.")
+
         return cls(
             id=uuid4(),
             receipt_id=receipt_id,
@@ -41,7 +55,8 @@ class ReceiptItem:
             quantity=quantity,
             unit_price=unit_price,
             total_price=total,
-            final_price=total
+            final_price=final_price,
+            discount=discount
         )
 
 
@@ -88,10 +103,21 @@ class Receipt:
             0.0
         )
 
+        if self.total_price < 0:
+            raise ValueError("Total price cannot be negative")
+        if self.final_price < 0:
+            raise ValueError("Final price cannot be negative")
+
     def close(self) -> None:
         self.is_closed = True
 
     def apply_discount(self, discount: float) -> None:
-        """Applies discount to the entire receipt"""
+
+        if discount < 0:
+            raise ValueError("Discount cannot be negative")
+
         self.discount = discount
         self.final_price = self.total_price - discount
+
+        if self.final_price < 0:
+            raise ValueError("Final price cannot be negative after applying discount")

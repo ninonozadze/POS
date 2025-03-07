@@ -24,3 +24,11 @@
 ### SETUP
 - [X] **S-0001**: Run Server
 
+### Unit and Integration Tests
+- [ ] **T-0000**: Unit and Integration Tests
+- [M] **T-0001**: Product Tests
+- [N] **T-0002**: Shift Tests
+- [N] **T-0003**: Receipt Item Tests
+- [N] **T-0004**: Receipt Tests
+- [M] **T-0005**: Report Tests
+
