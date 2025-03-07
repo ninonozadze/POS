@@ -23,7 +23,7 @@ def create_products(
         status_code = 201
         content: Dict[str, Any] = {
             "name": product.name,
-            "price": product.price,
+            "price": float(product.price),
             "id": str(product.id)
         }
     except sqlite3.DatabaseError as e:
