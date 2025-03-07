@@ -1,10 +1,10 @@
 import unittest
-from unittest.mock import Mock
 from datetime import datetime, timedelta
+from unittest.mock import Mock
 from uuid import uuid4
 
-from app.domain.models.receipt import Receipt, ReceiptItem
 from app.domain.campaigns.buy_n_get_n import BuyNGetNCampaign
+from app.domain.models.receipt import Receipt, ReceiptItem
 
 
 class TestBuyNGetNCampaign(unittest.TestCase):

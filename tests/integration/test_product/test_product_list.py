@@ -11,7 +11,10 @@ def test_product_list_multiple(client: TestClient) -> None:
 
     response = client.get("/products")
     assert response.status_code == 200
-    products = response.json()
+    products_response = response.json()
+
+    assert "products" in products_response
+    products = products_response["products"]
 
     assert any(p["name"] == product1["name"] for p in products)
     assert any(p["name"] == product2["name"] for p in products)

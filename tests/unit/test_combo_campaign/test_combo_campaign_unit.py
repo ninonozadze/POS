@@ -1,10 +1,10 @@
 import unittest
-from unittest.mock import Mock
 from datetime import datetime, timedelta
+from unittest.mock import Mock
 from uuid import uuid4
 
-from app.domain.models.receipt import Receipt, ReceiptItem
 from app.domain.campaigns.combo_campaign import ComboCampaign
+from app.domain.models.receipt import Receipt, ReceiptItem
 
 
 class TestComboCampaign(unittest.TestCase):
@@ -25,7 +25,7 @@ class TestComboCampaign(unittest.TestCase):
     def test_initialization_valid(self):
         """Test initialization with valid parameters."""
         self.assertEqual(self.campaign.name, "Combo Deal")
-        self.assertEqual(self.campaign.product_ids, set(self.product_ids))
+        self.assertEqual(set(self.campaign.product_ids), set(self.product_ids))
         self.assertEqual(self.campaign.discount_percentage, 0.2)
 
     def test_initialization_invalid_product_ids(self):
@@ -66,9 +66,18 @@ class TestComboCampaign(unittest.TestCase):
         receipt.total_price = 100
         receipt.discount = 0
         receipt.items = [
-            Mock(spec=ReceiptItem, product_id=self.product_ids[0], total_price=30, discount=0),
-            Mock(spec=ReceiptItem, product_id=self.product_ids[1], total_price=30, discount=0),
-            Mock(spec=ReceiptItem, product_id=self.product_ids[2], total_price=40, discount=0)
+            Mock(spec=ReceiptItem,
+                 product_id=self.product_ids[0],
+                 total_price=30,
+                 discount=0),
+            Mock(spec=ReceiptItem,
+                 product_id=self.product_ids[1],
+                 total_price=30,
+                 discount=0),
+            Mock(spec=ReceiptItem,
+                 product_id=self.product_ids[2],
+                 total_price=40,
+                 discount=0)
         ]
 
         receipt.apply_discount = Mock()
@@ -88,8 +97,14 @@ class TestComboCampaign(unittest.TestCase):
         receipt.total_price = 60
         receipt.discount = 0
         receipt.items = [
-            Mock(spec=ReceiptItem, product_id=self.product_ids[0], total_price=30, discount=0),
-            Mock(spec=ReceiptItem, product_id=self.product_ids[1], total_price=30, discount=0)
+            Mock(spec=ReceiptItem,
+                 product_id=self.product_ids[0],
+                 total_price=30,
+                 discount=0),
+            Mock(spec=ReceiptItem,
+                 product_id=self.product_ids[1],
+                 total_price=30,
+                 discount=0)
         ]
 
         self.campaign.apply(receipt)
@@ -111,9 +126,18 @@ class TestComboCampaign(unittest.TestCase):
         receipt.total_price = 100
         receipt.discount = 0
         receipt.items = [
-            Mock(spec=ReceiptItem, product_id=self.product_ids[0], total_price=30, discount=0),
-            Mock(spec=ReceiptItem, product_id=self.product_ids[1], total_price=30, discount=0),
-            Mock(spec=ReceiptItem, product_id=self.product_ids[2], total_price=40, discount=0)
+            Mock(spec=ReceiptItem,
+                 product_id=self.product_ids[0],
+                 total_price=30,
+                 discount=0),
+            Mock(spec=ReceiptItem,
+                 product_id=self.product_ids[1],
+                 total_price=30,
+                 discount=0),
+            Mock(spec=ReceiptItem,
+                 product_id=self.product_ids[2],
+                 total_price=40,
+                 discount=0)
         ]
 
         expired_campaign.apply(receipt)
