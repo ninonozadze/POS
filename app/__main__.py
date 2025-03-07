@@ -51,11 +51,13 @@ def create_app() -> FastAPI:
     from app.presentation.customer_endpoints import customer_api
     from app.presentation.product_endpoints import products_api
     from app.presentation.report_endpoints import reports_api
+    from app.presentation.shift_endpoints import shifts_api
 
     app.include_router(products_api, prefix="/products")
     app.include_router(reports_api, prefix="/reports")
     app.include_router(customer_api, prefix="/customer")
     app.include_router(receipts_api, prefix="/receipts")
+    app.include_router(shifts_api, prefix="/shifts")
 
     return app
 
