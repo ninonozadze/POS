@@ -93,7 +93,7 @@ class ShiftRepository(BaseRepository):
         with self.get_connection() as conn:
             cursor = conn.cursor()
             result = cursor.execute(query).fetchone()
-            max_number = result[0] if result and result[0] is not None else 0
+            max_number = int(result[0] if result and result[0] is not None else 0)
 
         return max_number + 1
 
