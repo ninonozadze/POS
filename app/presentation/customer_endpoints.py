@@ -1,4 +1,6 @@
 import uuid
+from decimal import Decimal
+from typing import Dict, Generator
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
@@ -6,6 +8,7 @@ from pydantic import BaseModel
 from app.domain.models.receipt import Receipt
 from app.domain.shared.currency import Currency
 from app.infra.dependencies import get_db_connection
+from app.infra.external_services.rate_service import RateService
 from app.infra.repositories.product_repository import ProductRepository
 from app.infra.repositories.receipt_repository import ReceiptRepository
 from app.infra.repositories.shift_repository import ShiftRepository
@@ -46,6 +49,29 @@ def get_receipt(receipt_id: uuid.UUID,
         receipt=receipt,
         discounted_amount=0
     )
+
+class GetReceiptQuotesResponse(BaseModel):
+    quotes: Dict[Currency, Decimal]
+
+@customer_api.get("/receipt/{receipt_id}/quotes")
+def get_receipt_quotes(
+        receipt_id: uuid.UUID,
+        receipt_service: ReceiptService = Depends(get_receipt_service),
+        rate_service: RateService = Depends(RateService)
+) -> GetReceiptQuotesResponse:
+    receipt = receipt_service.get_receipt(receipt_id)
+    if not receipt:
+        raise HTTPException(status_code=404, detail="Receipt not found")
+
+    to_pay = receipt.final_price
+    rates_response = rate_service.get_payment_rates()
+
+    response = {
+        Currency.GEL: to_pay,
+        Currency.USD: to_pay * rates_response[Currency.USD],
+        Currency.EUR: to_pay * rates_response[Currency.EUR]
+    }
+    return GetReceiptQuotesResponse(quotes=response)
 
 
 class PaymentRequest(BaseModel):
