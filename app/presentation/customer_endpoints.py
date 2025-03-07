@@ -1,4 +1,5 @@
 import uuid
+from datetime import datetime
 from typing import Dict
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -6,9 +7,10 @@ from pydantic import BaseModel
 
 from app.domain.models.receipt import Receipt
 from app.domain.shared.currency import Currency
-from app.infra.dependencies import get_receipt_service
+from app.infra.dependencies import get_receipt_service, get_transaction_service
 from app.infra.external_services.rate_service import RateService
 from app.service.receipt_service import ReceiptService
+from app.service.transaction_service import TransactionService
 
 customer_api = APIRouter()
 
@@ -70,7 +72,8 @@ class PaymentResponse(BaseModel):
 @customer_api.post("/receipt/pay", response_model=PaymentResponse)
 def pay_receipt(
         payment: PaymentRequest,
-        receipt_service: ReceiptService = Depends(get_receipt_service)
+        receipt_service: ReceiptService = Depends(get_receipt_service),
+        transaction_service: TransactionService = Depends(get_transaction_service)
 ) -> PaymentResponse:
     receipt = receipt_service.get_receipt(payment.receipt_id)
     if not receipt:
@@ -81,6 +84,13 @@ def pay_receipt(
 
     # Process Payment
     # maybe add some logic, save transfer in db or something
+    transaction_service.create_transaction(
+        customer_id=receipt.customer_id,
+        receipt_id=payment.receipt_id,
+        currency=payment.currency,
+        amount=payment.amount,
+        transaction_date=datetime.now()
+    )
 
     return PaymentResponse(
         receipt_id=payment.receipt_id,

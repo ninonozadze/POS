@@ -6,6 +6,16 @@ from app.domain.shared.currency import Currency
 
 
 @dataclass
+class Transaction:
+    id: UUID
+    customer_id: UUID
+    receipt_id: UUID
+    amount: float
+    currency: Currency
+    date: str
+
+
+@dataclass
 class ReceiptItem:
     id: UUID
     product_id: UUID
