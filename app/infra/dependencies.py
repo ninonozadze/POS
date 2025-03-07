@@ -6,6 +6,7 @@ from fastapi import Request
 from app.service.product_service import ProductService
 from app.service.receipt_service import ReceiptService
 from app.service.shift_service import ShiftService
+from app.service.transaction_service import TransactionService
 
 
 def get_db_connection() -> Callable[[], sqlite3.Connection]:
@@ -27,4 +28,8 @@ def get_receipt_service(request: Request) -> ReceiptService:
 
 def get_shift_service(request: Request) -> ShiftService:
     service: ShiftService = request.app.state.services["shift"]
+    return service
+
+def get_transaction_service(request: Request) -> TransactionService:
+    service: TransactionService = request.app.state.services["transaction"]
     return service
