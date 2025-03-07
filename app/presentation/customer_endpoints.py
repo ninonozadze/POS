@@ -1,6 +1,6 @@
 import uuid
 from decimal import Decimal
-from typing import Dict, Generator
+from typing import Dict
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
