@@ -4,10 +4,8 @@ from uuid import UUID
 
 from fastapi import APIRouter, Body, Depends
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel
 
 from app.domain.dto.product_dto import CreateProductRequest
-from app.domain.models.product import Product
 from app.infra.dependencies import get_products_service
 from app.service.product_service import ProductService
 
@@ -36,21 +34,17 @@ def create_products(
     return JSONResponse(status_code=status_code, content=content)
 
 
-class ListProductsResponse(BaseModel):
-    productList: List[Product]
-
 
 @products_api.get("")
 def list_products(
         service: ProductService = Depends(get_products_service)) -> JSONResponse:
-    products: List[Product] = service.list_products()
-    return JSONResponse(status_code=200,
-                        content=ListProductsResponse(
-                            productList=products
-                        ))
+    products: List[Dict[str, str | float]] = []
+    for product in service.list_products():
+        products.append(product.__dict__)
+    return JSONResponse(status_code=200, content=products)
 
 
-@products_api.get("/{id}")
+@products_api.get("/{product_id}")
 def get_product(
         product_id: UUID, service: ProductService = Depends(get_products_service)
 ) -> JSONResponse:
@@ -73,17 +67,20 @@ def get_product(
     return JSONResponse(status_code=status_code, content=content)
 
 
-@products_api.patch("/{id}")
+@products_api.post("/{product_id}")
 def update_price(
         product_id: UUID,
-        price: float = Body(..., embed=True),
+        price: float,
         service: ProductService = Depends(get_products_service),
 ) -> JSONResponse:
     try:
-        service.update_price(product_id, price)
+        product = service.update_price(product_id, price)
+        return JSONResponse(
+            status_code=200,
+            content={"success": {
+                "message": "Product price updated successfully"},
+                "product": product.__dict__
+            },
+        )
     except ValueError as e:
         return JSONResponse(status_code=404, content={"error": {"message": str(e)}})
-    return JSONResponse(
-        status_code=204,
-        content={"success": {"message": "Product price updated successfully"}},
-    )
