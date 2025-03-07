@@ -1,5 +1,6 @@
 import sqlite3
-from typing import Any, Tuple
+from typing import Any, Tuple, Generator, Callable
+from fastapi import Request
 
 
 class BaseRepository:
@@ -34,3 +35,11 @@ class BaseRepository:
         query = f"SELECT * FROM {self.table_name}"
         rows = self.cursor.execute(query).fetchall()
         return rows
+
+def get_db() -> Callable[[], sqlite3.Connection]:
+    def create_connection() -> sqlite3.Connection:
+        conn = sqlite3.connect("db.sqlite3", check_same_thread=False)
+        conn.row_factory = sqlite3.Row
+        return conn
+
+    return create_connection

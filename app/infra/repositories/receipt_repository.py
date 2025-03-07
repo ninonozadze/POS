@@ -3,14 +3,16 @@ from decimal import Decimal
 from typing import List, Optional
 from uuid import UUID
 
+from fastapi import Depends
+
 from app.domain.models.receipt import Receipt, ReceiptItem
 from app.domain.shared.currency import Currency
 
-from .base_repository import BaseRepository
+from .base_repository import BaseRepository, get_db
 
 
 class ReceiptRepository(BaseRepository):
-    def __init__(self, conn: sqlite3.Connection):
+    def __init__(self, conn: sqlite3.Connection = Depends(get_db)):
         super().__init__(conn, "receipts")
 
     def create_tables(self) -> None:
