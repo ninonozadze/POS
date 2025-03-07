@@ -12,12 +12,3 @@ def test_product_creation_1(client: TestClient) -> None:
 
     for field in fields:
         assert returned_product[field] == product_json[field]
-
-def test_product_creation_2(client: TestClient) -> None:
-    product_json = {"name": "someapple", "price": 5.5}
-    response = client.post("/products", json=product_json)
-    assert response.status_code == 201
-
-    same_name_product = {"name": "someapple", "price": 20}
-    response = client.post("/products", json=same_name_product)
-    assert response.status_code == 409

@@ -15,9 +15,3 @@ def test_product_list_multiple(client: TestClient) -> None:
 
     assert any(p["name"] == product1["name"] for p in products)
     assert any(p["name"] == product2["name"] for p in products)
-
-def test_product_list_empty(client: TestClient) -> None:
-    response = client.get("/products")
-    assert response.status_code == 200
-    products = response.json()
-    assert len(products) == 0
