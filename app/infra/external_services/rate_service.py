@@ -1,3 +1,4 @@
+from decimal import Decimal
 from typing import Dict, cast
 
 import requests
@@ -13,6 +14,9 @@ class ExchangeRateResponse(BaseModel):
     to_currency: Currency
     rate: float
     converted_amount: float
+
+class GetRatesResponse(BaseModel):
+    rates: Dict[Currency, Decimal]
 
 
 class RateService:
@@ -38,17 +42,27 @@ class RateService:
         return rates[to_currency_str]
 
     def fetch_rates(self, base_currency: Currency) -> Dict[str, float]:
-        url = f"{self.BASE_URL}{base_currency}"
+        url = f"{self.BASE_URL}{base_currency.name}"
         try:
             response = requests.get(url, timeout=5)
             response.raise_for_status()
             data = response.json()
             return cast(Dict[str, float], data.get("rates", {}))
-        except requests.RequestException:
+        except requests.RequestException as e:
             raise HTTPException(status_code=500,
-                                detail="Failed to fetch exchange rates")
+                                detail=f"{e}")
 
     def convert_currency(self, amount: float, from_currency: Currency,
                          to_currency: Currency) -> float:
         rate = self.get_rate(from_currency, to_currency)
         return amount * rate
+
+    def get_payment_rates(self) -> Dict[Currency, Decimal]:
+        result = {
+            Currency.USD: Decimal(
+                self.get_rate(Currency.GEL, Currency.USD)),
+            Currency.EUR: Decimal(
+                self.get_rate(Currency.GEL, Currency.EUR)),
+            Currency.GEL: Decimal(1.0)
+        }
+        return result
