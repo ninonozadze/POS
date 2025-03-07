@@ -8,15 +8,17 @@ from pydantic import BaseModel
 
 from app.domain.dto.product_dto import CreateProductRequest
 from app.domain.models.product import Product
-from app.infra.dependencies import products_service
+from app.infra.dependencies import get_products_service
 from app.service.product_service import ProductService
 
 # to be included in main router
 products_api = APIRouter()
 
+
 @products_api.post("")
 def create_products(
-    request: CreateProductRequest, service: ProductService = Depends(products_service)
+        request: CreateProductRequest,
+        service: ProductService = Depends(get_products_service)
 ) -> JSONResponse:
     try:
         product = service.add_product(name=request.name, price=request.price)
@@ -37,8 +39,10 @@ def create_products(
 class ListProductsResponse(BaseModel):
     productList: List[Product]
 
+
 @products_api.get("")
-def list_products(service: ProductService = Depends(products_service)) -> JSONResponse:
+def list_products(
+        service: ProductService = Depends(get_products_service)) -> JSONResponse:
     products: List[Product] = service.list_products()
     return JSONResponse(status_code=200,
                         content=ListProductsResponse(
@@ -48,7 +52,7 @@ def list_products(service: ProductService = Depends(products_service)) -> JSONRe
 
 @products_api.get("/{id}")
 def get_product(
-    product_id: UUID, service: ProductService = Depends(products_service)
+        product_id: UUID, service: ProductService = Depends(get_products_service)
 ) -> JSONResponse:
     product = service.get_product(product_id)
     if product is None:
@@ -71,9 +75,9 @@ def get_product(
 
 @products_api.patch("/{id}")
 def update_price(
-    product_id: UUID,
-    price: float = Body(..., embed=True),
-    service: ProductService = Depends(products_service),
+        product_id: UUID,
+        price: float = Body(..., embed=True),
+        service: ProductService = Depends(get_products_service),
 ) -> JSONResponse:
     try:
         service.update_price(product_id, price)
