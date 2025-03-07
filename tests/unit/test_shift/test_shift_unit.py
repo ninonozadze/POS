@@ -29,6 +29,6 @@ class TestShift(unittest.TestCase):
         self.assertEqual(shift.status, Status.CLOSED)
         self.assertIsInstance(shift.end_time, datetime)
 
-    
+
 if __name__ == "__main__":
     unittest.main()
