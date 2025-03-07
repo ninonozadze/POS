@@ -29,6 +29,7 @@ class ProductService:
 
         product.update_price(price)
         self.product_repo.update_product(product.id, price)
+        product = self.get_product(product_id)
         return product
 
     def list_products(self) -> List[Product]:
