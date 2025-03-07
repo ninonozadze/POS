@@ -28,8 +28,6 @@ class ReceiptService:
             raise ValueError(f"Cashier {cashier_id} has no open shift")
 
         receipt = Receipt.create(cashier_id, shift.id, customer_id)
-        self.receipt_repository.create_receipt(receipt)
-
         return receipt
 
     def add_item_to_receipt(self,
@@ -60,6 +58,16 @@ class ReceiptService:
         receipt.add_item(item)
         self.receipt_repository.update_receipt(receipt)
 
+        return receipt
+
+    def update_receipt(self, receipt: Receipt) -> Receipt:
+        self.receipt_repository.update_receipt(receipt)
+        for item in receipt.items:
+            if item.is_new == True:
+                self.receipt_repository.add_receipt_item(item)
+                item.is_new = False
+            else:
+                self.receipt_repository.update_receipt_item(item)
         return receipt
 
     def close_receipt(self,

@@ -1,13 +1,23 @@
 import uuid
 from datetime import datetime
-from typing import Dict
 
-from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends
 
-from app.domain.dto.receipt_dto import ReceiptItemResponse, ReceiptResponse
+from app.domain.dto.receipt_dto import (
+    GetReceiptQuotesResponse,
+    GetReceiptResponse,
+    PaymentRequest,
+    PaymentResponse,
+    ReceiptItemResponse,
+    ReceiptResponse,
+)
 from app.domain.models.receipt import Receipt, ReceiptItem
 from app.domain.shared.currency import Currency
+from app.exceptions import (
+    InsufficientPaymentError,
+    InvalidCurrencyError,
+    ResourceNotFoundError,
+)
 from app.infra.dependencies import (
     get_receipt_service,
     get_transaction_service,
@@ -45,11 +55,6 @@ def format_receipt(receipt: Receipt) -> ReceiptResponse:
     )
 
 
-class GetReceiptResponse(BaseModel):
-    receipt: ReceiptResponse
-    discounted_amount: float
-
-
 @customer_api.get("/receipt/{receipt_id}", response_model=GetReceiptResponse)
 def get_receipt(receipt_id: uuid.UUID,
                 receipt_service: ReceiptService = Depends(get_receipt_service)
@@ -57,17 +62,13 @@ def get_receipt(receipt_id: uuid.UUID,
     receipt = receipt_service.get_receipt(receipt_id)
 
     if receipt is None:
-        raise HTTPException(status_code=404, detail="Receipt not found")
+        raise ResourceNotFoundError("Receipt", str(receipt_id))
 
     discounted_amount = receipt.total_price - receipt.final_price
     return GetReceiptResponse(
         receipt=format_receipt(receipt),
         discounted_amount=discounted_amount
     )
-
-
-class GetReceiptQuotesResponse(BaseModel):
-    quotes: Dict[Currency, float]
 
 
 @customer_api.get("/receipt/{receipt_id}/quotes",
@@ -79,7 +80,7 @@ def get_receipt_quotes(
 ) -> GetReceiptQuotesResponse:
     receipt = receipt_service.get_receipt(receipt_id)
     if not receipt:
-        raise HTTPException(status_code=404, detail="Receipt not found")
+        raise ResourceNotFoundError("Receipt", str(receipt_id))
 
     to_pay = receipt.final_price
     rates_response = rate_service.get_payment_rates()
@@ -92,18 +93,6 @@ def get_receipt_quotes(
     return GetReceiptQuotesResponse(quotes=response)
 
 
-class PaymentRequest(BaseModel):
-    receipt_id: uuid.UUID
-    amount: float
-    currency: Currency
-
-
-class PaymentResponse(BaseModel):
-    receipt_id: uuid.UUID
-    status: str
-    message: str
-
-
 @customer_api.post("/receipt/pay", response_model=PaymentResponse)
 def pay_receipt(
         payment: PaymentRequest,
@@ -112,10 +101,38 @@ def pay_receipt(
 ) -> PaymentResponse:
     receipt = receipt_service.get_receipt(payment.receipt_id)
     if not receipt:
-        raise HTTPException(status_code=404, detail="Receipt not found")
+        raise ResourceNotFoundError("Receipt", str(payment.receipt_id))
+
+    if receipt.is_closed:
+        return PaymentResponse(
+            receipt_id=payment.receipt_id,
+            status="already_paid",
+            message="This receipt has already been closed and paid."
+        )
 
     if payment.currency.name not in Currency.__members__:
-        raise HTTPException(status_code=400, detail="Invalid currency")
+        raise InvalidCurrencyError(payment.currency.value)
+
+    rate_service = RateService()
+    rates = rate_service.get_payment_rates()
+
+    required_amount = receipt.final_price
+    if payment.currency != receipt.currency:
+        if payment.currency == Currency.GEL:
+            required_amount = receipt.final_price / rates[receipt.currency]
+        else:
+            amount_in_gel = receipt.final_price
+            if receipt.currency != Currency.GEL:
+                amount_in_gel = receipt.final_price / rates[receipt.currency]
+            required_amount = amount_in_gel * rates[payment.currency]
+
+    tolerance = 0.01
+    if payment.amount < (required_amount - tolerance):
+        raise InsufficientPaymentError(
+            required=required_amount,
+            provided=payment.amount,
+            currency=payment.currency.value
+        )
 
     # Process Payment
     transaction_service.create_transaction(
@@ -125,6 +142,9 @@ def pay_receipt(
         amount=payment.amount,
         transaction_date=datetime.now()
     )
+
+    # Close the receipt
+    receipt_service.close_receipt(payment.receipt_id, payment.currency)
 
     return PaymentResponse(
         receipt_id=payment.receipt_id,

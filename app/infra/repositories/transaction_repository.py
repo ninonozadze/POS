@@ -33,23 +33,29 @@ class TransactionRepository(BaseRepository):
                            currency: Currency,
                            customer_id: Optional[uuid.UUID] = None,
                            transaction_date: Optional[datetime] = None
-                           ) -> int | None:
+                           ) -> uuid.UUID:
         if transaction_date is None:
             transaction_date = datetime.now()
 
-        return self._create(
-            ("id",
-             "customer_id",
-             "receipt_id",
-             "currency",
-             "amount",
-             "transaction_date"),
-            (
-                str(uuid.uuid4()),
-                str(customer_id) if customer_id else None,
-                str(receipt_id),
-                currency.value,
-                amount,
-                transaction_date.isoformat()
+        transaction_id = uuid.uuid4()
+
+        try:
+            self._create(
+                ("id",
+                 "customer_id",
+                 "receipt_id",
+                 "currency",
+                 "amount",
+                 "transaction_date"),
+                (
+                    str(transaction_id),
+                    str(customer_id) if customer_id else None,
+                    str(receipt_id),
+                    currency.value,
+                    amount,
+                    transaction_date.isoformat()
+                )
             )
-        )
+            return transaction_id
+        except Exception:
+            return uuid.UUID(int=0)

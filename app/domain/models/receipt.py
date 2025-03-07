@@ -26,6 +26,7 @@ class ReceiptItem:
     total_price: float  # price * quantity
     final_price: float  # Price after discounts
     discount: float = 0.0
+    is_new: bool = field(default=True)
 
     @classmethod
     def create(cls,
@@ -33,7 +34,9 @@ class ReceiptItem:
                product_id: UUID,
                quantity: int,
                unit_price: float,
-               discount: float = 0.0) -> "ReceiptItem":
+               discount: float = 0.0,
+               is_new=True
+               ) -> "ReceiptItem":
 
         if quantity < 0:
             raise ValueError("Quantity cannot be negative.")
@@ -73,6 +76,9 @@ class Receipt:
     items: List[ReceiptItem] = field(default_factory=list)
     discount: float = 0.0
 
+    amount_paid: float = 0.0
+    transactions: List[UUID] = field(default_factory=list)
+
     @classmethod
     def create(cls,
                cashier_id: UUID,
@@ -107,6 +113,14 @@ class Receipt:
             raise ValueError("Total price cannot be negative")
         if self.final_price < 0:
             raise ValueError("Final price cannot be negative")
+
+    def pay(self, amount: float, transaction_id: UUID) -> None:
+        if amount < 0:
+            raise ValueError("Amount cannot be negative")
+        self.amount_paid += amount
+        self.transactions.append(transaction_id)
+        self.is_closed = True
+
 
     def close(self) -> None:
         self.is_closed = True

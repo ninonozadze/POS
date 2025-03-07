@@ -1,89 +1,74 @@
 import sqlite3
-from typing import Any, Dict, List
 from uuid import UUID
 
-from fastapi import APIRouter, Body, Depends
-from fastapi.responses import JSONResponse
+from fastapi import APIRouter, Depends, HTTPException
 
-from app.domain.dto.product_dto import CreateProductRequest
+from app.domain.dto.product_dto import (
+    CreateProductRequest,
+    ProductResponse,
+    ProductsListResponse,
+    UpdatePriceRequest,
+)
+from app.exceptions import DatabaseError, DuplicateResourceError, ResourceNotFoundError
 from app.infra.dependencies import get_products_service
 from app.service.product_service import ProductService
 
-# to be included in main router
+# Router
 products_api = APIRouter()
 
 
-@products_api.post("")
-def create_products(
+@products_api.post("", response_model=ProductResponse, status_code=201)
+def create_product(
         request: CreateProductRequest,
         service: ProductService = Depends(get_products_service)
-) -> JSONResponse:
+) -> ProductResponse:
     try:
+        # Check if product with same name already exists
+        existing_products = service.list_products()
+        for product in existing_products:
+            if product.name.lower() == request.name.lower():
+                raise DuplicateResourceError("Product", "name", request.name)
+
+        # Create the product
         product = service.add_product(name=request.name, price=request.price)
-        status_code = 201
-        content: Dict[str, Any] = {
-            "name": product.name,
-            "price": product.price,
-            "id": str(product.id)
-        }
+        return ProductResponse.model_validate(product)
 
     except sqlite3.DatabaseError as e:
-        status_code = 500
-        content = {"error": {"message": str(e)}}
+        raise DatabaseError(str(e))
     except ValueError as e:
-        status_code = 400
-        content = {"error": {"message": str(e)}}
-
-    return JSONResponse(status_code=status_code, content=content)
+        raise HTTPException(status_code=400, detail=str(e))
 
 
-
-@products_api.get("")
+@products_api.get("", response_model=ProductsListResponse)
 def list_products(
-        service: ProductService = Depends(get_products_service)) -> JSONResponse:
-    products: List[Dict[str, str | float]] = []
-    for product in service.list_products():
-        products.append(product.__dict__)
-    return JSONResponse(status_code=200, content=products)
+        service: ProductService = Depends(get_products_service)
+) -> ProductsListResponse:
+    products = service.list_products()
+    return ProductsListResponse(
+        products=[ProductResponse.model_validate(product) for product in products]
+    )
 
 
-@products_api.get("/{product_id}")
+@products_api.get("/{product_id}", response_model=ProductResponse)
 def get_product(
-        product_id: UUID, service: ProductService = Depends(get_products_service)
-) -> JSONResponse:
+        product_id: UUID,
+        service: ProductService = Depends(get_products_service)
+) -> ProductResponse:
     product = service.get_product(product_id)
     if product is None:
-        status_code = 404
-        content: Dict[str, Any] = {
-            "error": {"message": f"Product with id<{product_id}> does not exist."}
-        }
-    else:
-        status_code = 200
-        content = {
-            "product": {
-                "id": str(product.id),
-                "name": product.name,
-                "price": product.price,
-            }
-        }
+        raise ResourceNotFoundError("Product", str(product_id))
 
-    return JSONResponse(status_code=status_code, content=content)
+    return ProductResponse.model_validate(product)
 
 
-@products_api.patch("/{product_id}")
+@products_api.patch("/{product_id}", response_model=ProductResponse)
 def update_price(
         product_id: UUID,
-        price: float = Body(..., embed=True),
+        request: UpdatePriceRequest,
         service: ProductService = Depends(get_products_service),
-) -> JSONResponse:
+) -> ProductResponse:
     try:
-        product = service.update_price(product_id, price)
-        return JSONResponse(
-            status_code=200,
-            content={"success": {
-                "message": "Product price updated successfully"},
-                "product": product.__dict__
-            },
-        )
-    except ValueError as e:
-        return JSONResponse(status_code=404, content={"error": {"message": str(e)}})
+        product = service.update_price(product_id, request.price)
+        return ProductResponse.model_validate(product)
+    except ValueError:
+        raise ResourceNotFoundError("Product", str(product_id))

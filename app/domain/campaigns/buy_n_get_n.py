@@ -16,26 +16,28 @@ class BuyNGetNCampaign(CampaignStrategy):
                  start_date: datetime = datetime.now(),
                  end_date: Optional[datetime] = None):
         super().__init__(name, start_date, end_date)
-        self.product_id = product_id
-        self.required_quantity = required_quantity
 
         if required_quantity <= 0:
             raise ValueError("Required quantity must be positive")
 
+        self.product_id: UUID = product_id
+        self.required_quantity: int = required_quantity
+
     def apply(self, receipt: Receipt) -> None:
-        """Apply buy N get 1 free discount to receipt"""
         if not self.is_valid():
             return
 
+        if self.product_id is None or self.required_quantity is None:
+            return
         for item in receipt.items:
             if (item.product_id == self.product_id and
                     item.quantity >= self.required_quantity):
                 free_item = ReceiptItem.create(
                     receipt_id=receipt.id,
                     product_id=self.product_id,
-                    quantity=1,
-                    unit_price=0
+                    quantity=self.required_quantity,
+                    unit_price=0,
+                    is_new=True
                 )
                 receipt.add_item(free_item)
-
                 break

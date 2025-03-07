@@ -7,81 +7,79 @@ from app.domain.models.receipt import Receipt
 
 
 class DiscountCampaign(CampaignStrategy):
-    """
-    Applies discounts in two possible ways:
-    1. Product-specific: When receipt contains specific products
-    2. Threshold-based: When total receipt amount exceeds a certain value
-    """
+    """Campaign that can apply product-specific discounts
+    or threshold-based discounts to the entire receipt"""
 
-    def __init__(
-            self,
-            name: str,
-            start_date: datetime,
-            end_date: Optional[datetime] = None,
-            product_ids: Optional[List[UUID]] = None,
-            discount_percentage: Optional[float] = None,
-            threshold_amount: Optional[float] = None,
-            threshold_discount_percentage: Optional[float] = None
-    ):
+    def __init__(self,
+                 name: str,
+                 start_date: datetime = datetime.now(),
+                 end_date: Optional[datetime] = None,
+                 product_ids: Optional[List[UUID]] = None,
+                 discount_percentage: Optional[float] = None,
+                 threshold_amount: Optional[float] = None,
+                 threshold_discount_percentage: Optional[float] = None):
         super().__init__(name, start_date, end_date)
 
-        self.product_ids = product_ids or []
-        self.discount_percentage = None
-        if discount_percentage is not None:
-            self.discount_percentage = discount_percentage / 100
+        # At least one discount mechanism must be specified
+        if (product_ids is None or not product_ids) and threshold_amount is None:
+            raise ValueError("Either product IDs or threshold amount must be specified")
 
-        self.threshold_amount = threshold_amount
-        self.threshold_discount_percentage = None
-        if threshold_discount_percentage is not None:
-            self.threshold_discount_percentage = (
-                    threshold_discount_percentage / 100
-            )
+        # Product-specific discount
+        self.product_ids: List[UUID] = product_ids if product_ids is not None else []
+        # Convert from percentage (0-100) to decimal (0.0-1.0)
+        self.discount_percentage: Optional[
+            float] = discount_percentage / 100 if discount_percentage is not None \
+            else None
 
-        if (not self.product_ids and self.discount_percentage is None and
-                self.threshold_amount is None and
-                self.threshold_discount_percentage is None):
-            raise ValueError("At least one discount type must be configured")
-
-        if (bool(self.product_ids) != bool(self.discount_percentage)):
-            raise ValueError("Both product_ids and discount_percentage "
-                             "must be provided for product discounts")
-
-        if (bool(self.threshold_amount) != bool(self.threshold_discount_percentage)):
-            raise ValueError(
-                "Both threshold_amount and threshold_discount_percentage "
-                "must be provided for threshold discounts")
+        # Threshold-based discount
+        self.threshold_amount: Optional[float] = threshold_amount
+        self.threshold_discount_percentage: Optional[
+            float] = threshold_discount_percentage / 100 if (
+                threshold_discount_percentage is not None) else None
 
     def apply(self, receipt: Receipt) -> None:
-        """Apply both product-specific and threshold-based discounts to the receipt"""
+        """Apply discounts to the receipt"""
+        if not self.is_valid():
+            return
 
-        product_discount = self._apply_product_discounts(receipt)
-        threshold_discount = self._apply_threshold_discount(receipt)
-        total_discount = product_discount + threshold_discount
-        if total_discount > 0:
-            receipt.apply_discount(total_discount)
+        if self.product_ids and self.discount_percentage is not None:
+            self._apply_product_discount(receipt)
 
-    def _apply_product_discounts(self, receipt: Receipt) -> float:
-        """Apply discounts to specific products in the receipt"""
-        if not self.product_ids or self.discount_percentage is None:
-            return 0
+        if (self.threshold_amount is not None and
+                self.threshold_discount_percentage is not None and
+                receipt.total_price >= self.threshold_amount):
+            self._apply_threshold_discount(receipt)
 
-        total_discount = 0.0
+    def _apply_product_discount(self, receipt: Receipt) -> None:
+        """Apply discount to specific products"""
+        if self.discount_percentage is None:
+            return
+
+        product_id_set = set(self.product_ids)
+
         for item in receipt.items:
-            if item.product_id in self.product_ids:
+            if item.product_id in product_id_set:
                 item_discount = item.total_price * self.discount_percentage
                 item.discount += item_discount
-                item.final_price -= item_discount
-                total_discount += item_discount
+                item.final_price = item.total_price - item.discount
 
-        return total_discount
+        # Update receipt total discount
+        receipt.recalculate_totals()
 
-    def _apply_threshold_discount(self, receipt: Receipt) -> float:
-        """Apply discount if total receipt amount exceeds the threshold"""
+    def _apply_threshold_discount(self, receipt: Receipt) -> None:
         if (self.threshold_amount is None or
                 self.threshold_discount_percentage is None or
                 receipt.total_price < self.threshold_amount):
-            return 0
+            return
 
-        threshold_discount = receipt.total_price * self.threshold_discount_percentage
+        discount_amount = receipt.total_price * self.threshold_discount_percentage
+        current_discount = receipt.discount
+        receipt.apply_discount(current_discount + discount_amount)
 
-        return threshold_discount
+        receipt_total = receipt.total_price
+        if receipt_total > 0:
+            for item in receipt.items:
+                item_proportion = item.total_price / receipt_total
+                item_discount = discount_amount * item_proportion
+                item.discount += item_discount
+                item.final_price = item.total_price - item.discount

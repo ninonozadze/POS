@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import List, Optional
+from typing import List, Optional, Set
 from uuid import UUID
 
 from app.domain.campaigns.campaign_strategy import CampaignStrategy
@@ -24,29 +24,29 @@ class ComboCampaign(CampaignStrategy):
         if discount_percentage <= 0 or discount_percentage > 100:
             raise ValueError("Discount percentage must be between 0 and 100")
 
-        self.product_ids = set(product_ids)
-        self.discount_percentage = discount_percentage / 100
+        self.product_ids: List[UUID] = product_ids
+        self.product_id_set: Set[UUID] = set(product_ids)
+        self.discount_percentage: float = discount_percentage / 100
 
     def apply(self, receipt: Receipt) -> None:
-        """
-        Apply a discount to the entire receipt if all combo products are present
-        """
         if not self.is_valid():
             return
 
         receipt_product_ids = {item.product_id for item in receipt.items}
 
-        if not self.product_ids.issubset(receipt_product_ids):
+        if not self.product_id_set.issubset(receipt_product_ids):
             return
 
         receipt_total = receipt.total_price
-        discount_amount = receipt_total * self.discount_percentage
+        if receipt_total > 0 and self.discount_percentage is not None:
+            discount_amount = receipt_total * self.discount_percentage
 
-        current_discount = receipt.discount
-        receipt.apply_discount(current_discount + discount_amount)
+            current_discount = receipt.discount
+            receipt.apply_discount(current_discount + discount_amount)
 
-        for item in receipt.items:
-            item_proportion = item.total_price / receipt_total
-            item_discount = discount_amount * item_proportion
-            item.discount += item_discount
-            item.final_price = item.total_price - item.discount
+            for item in receipt.items:
+                if receipt_total > 0:
+                    item_proportion = item.total_price / receipt_total
+                    item_discount = discount_amount * item_proportion
+                    item.discount += item_discount
+                    item.final_price = item.total_price - item.discount

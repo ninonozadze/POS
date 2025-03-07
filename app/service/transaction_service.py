@@ -15,8 +15,8 @@ class TransactionService:
                            amount: float,
                            currency: Currency,
                            customer_id: Optional[UUID] = None,
-                           transaction_date: Optional[datetime] = None) -> None:
-        self.transaction_repo.create_transaction(
+                           transaction_date: Optional[datetime] = None) -> UUID:
+        return self.transaction_repo.create_transaction(
             customer_id=customer_id,
             receipt_id=receipt_id,
             currency=currency,

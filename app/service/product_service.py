@@ -22,7 +22,7 @@ class ProductService:
         except ValueError:
             return None
 
-    def update_price(self, product_id: UUID, price: float) -> Product:
+    def update_price(self, product_id: UUID, price: float) -> Optional[Product]:
         product = self.get_product(product_id)
         if not product:
             raise ValueError(f"Product with id<{product_id}> does not exist.")

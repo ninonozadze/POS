@@ -18,24 +18,6 @@ class CampaignFactory:
             end_date: Optional[datetime] = None,
             **kwargs: Any
     ) -> CampaignStrategy:
-        """
-        Create a campaign of the specified type with the given parameters.
-
-        Args:
-            campaign_type: Type of campaign to create
-            ('buy_n_get_n', 'combo', 'discount')
-            name: Name of the campaign
-            start_date: Start date of the campaign
-            end_date: End date of the campaign
-            **kwargs: Additional parameters specific to the campaign type
-
-        Returns:
-            An instance of the specified campaign type
-
-        Raises:
-            ValueError: If the campaign type is unknown
-            or required parameters are missing
-        """
         campaign_type = campaign_type.lower()
 
         if campaign_type == "buy_n_get_n":

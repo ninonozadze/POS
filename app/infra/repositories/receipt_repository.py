@@ -22,6 +22,7 @@ class ReceiptRepository(BaseRepository):
             shift_id TEXT NOT NULL,
             total_price REAL NOT NULL,
             final_price REAL NOT NULL,
+            amount_paid REAL NOT NULL,
             currency TEXT NOT NULL,
             is_closed BOOLEAN NOT NULL,
             discount REAL DEFAULT 0,
@@ -49,7 +50,8 @@ class ReceiptRepository(BaseRepository):
     def create_receipt(self, receipt: Receipt) -> int | None:
         return self._create(
             ("id", "customer_id", "cashier_id", "shift_id",
-             "total_price", "final_price", "currency", "is_closed", "discount"),
+             "total_price", "final_price", "currency", "is_closed", "discount",
+             "amount_paid"),
             (
                 str(receipt.id),
                 str(receipt.customer_id) if receipt.customer_id else None,
@@ -59,7 +61,8 @@ class ReceiptRepository(BaseRepository):
                 receipt.final_price,
                 receipt.currency.value,
                 receipt.is_closed,
-                receipt.discount
+                receipt.discount,
+                receipt.amount_paid
             )
         )
 
@@ -83,15 +86,43 @@ class ReceiptRepository(BaseRepository):
         receipt.items = self.get_receipt_items(receipt_id)
         return receipt
 
-    def update_receipt(self, receipt: Receipt) -> None:
+    def update_receipt(self, receipt: Receipt) -> Optional[Receipt]:
         updates = {
             "total_price": receipt.total_price,
             "final_price": receipt.final_price,
             "currency": receipt.currency.value,
             "is_closed": receipt.is_closed,
-            "discount": receipt.discount
+            "discount": receipt.discount,
+            'amount_paid': receipt.amount_paid if receipt.amount_paid else '0.00'
         }
         self._update(str(receipt.id), updates)
+
+        # Update each receipt item
+        for item in receipt.items:
+            item_updates = {
+                "quantity": item.quantity,
+                "unit_price": item.unit_price,
+                "total_price": item.total_price,
+                "discount": item.discount,
+                "final_price": item.final_price
+            }
+            self._update_item(str(item.id), item_updates)
+
+        receipt = self.get_receipt(receipt.id)
+        return receipt
+
+    def _update_item(self, item_id: str, updates: dict) -> None:
+        """Update a receipt item in the database"""
+        query = f"""
+        UPDATE receipt_items
+        SET {', '.join(f"{key} = ?" for key in updates.keys())}
+        WHERE id = ?
+        """
+        params = list(updates.values()) + [item_id]
+
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute(query, params)
 
     def add_receipt_item(self, item: ReceiptItem) -> int | None:
         query = """INSERT INTO receipt_items 
