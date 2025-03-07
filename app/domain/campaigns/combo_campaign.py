@@ -1,5 +1,4 @@
 from datetime import datetime
-from decimal import Decimal
 from typing import List, Optional
 from uuid import UUID
 
@@ -14,7 +13,7 @@ class ComboCampaign(CampaignStrategy):
     def __init__(self,
                  name: str,
                  product_ids: List[UUID],
-                 discount_percentage: Decimal,
+                 discount_percentage: float,
                  start_date: datetime = datetime.now(),
                  end_date: Optional[datetime] = None):
         super().__init__(name, start_date, end_date)
@@ -23,11 +22,11 @@ class ComboCampaign(CampaignStrategy):
         if len(product_ids) < 2:
             raise ValueError("Combo must include at least two products")
 
-        if discount_percentage <= Decimal("0") or discount_percentage > Decimal("100"):
+        if discount_percentage <= 0 or discount_percentage > 100:
             raise ValueError("Discount percentage must be between 0 and 100")
 
         self.product_ids = set(product_ids)
-        self.discount_percentage = discount_percentage / Decimal("100.00")
+        self.discount_percentage = discount_percentage / 100
 
     def apply(self, receipt: Receipt) -> None:
         """

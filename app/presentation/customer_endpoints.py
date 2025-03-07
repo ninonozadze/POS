@@ -1,5 +1,4 @@
 import uuid
-from decimal import Decimal
 from typing import Dict
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -51,7 +50,7 @@ def get_receipt(receipt_id: uuid.UUID,
     )
 
 class GetReceiptQuotesResponse(BaseModel):
-    quotes: Dict[Currency, Decimal]
+    quotes: Dict[Currency, float]
 
 @customer_api.get("/receipt/{receipt_id}/quotes")
 def get_receipt_quotes(

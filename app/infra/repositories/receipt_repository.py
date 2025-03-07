@@ -1,5 +1,4 @@
 import sqlite3
-from decimal import Decimal
 from sqlite3 import Connection
 from typing import Callable, List, Optional
 from uuid import UUID
@@ -135,7 +134,7 @@ class ReceiptRepository(BaseRepository):
                     receipt_id=UUID(receipt_id_str),
                     product_id=UUID(product_id_str),
                     quantity=quantity,
-                    unit_price=Decimal(unit_price),
+                    unit_price=unit_price,
                     total_price=total_price,
                     final_price=final_price
                 ))
