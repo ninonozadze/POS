@@ -17,4 +17,5 @@ def test_shift_closure(client: TestClient) -> None:
 
     assert closed_shift["status"] == Status.CLOSED.value
     assert closed_shift["end_time"] is not None
-    assert datetime.fromisoformat(closed_shift["end_time"]) > datetime.fromisoformat(closed_shift["start_time"])
+    assert (datetime.fromisoformat(closed_shift["end_time"]) >
+            datetime.fromisoformat(closed_shift["start_time"]))
