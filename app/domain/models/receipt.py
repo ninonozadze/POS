@@ -93,10 +93,21 @@ class Receipt:
             0.0
         )
 
+        if self.total_price < 0:
+            raise ValueError("Total price cannot be negative")
+        if self.final_price < 0:
+            raise ValueError("Final price cannot be negative")
+
     def close(self) -> None:
         self.is_closed = True
 
     def apply_discount(self, discount: float) -> None:
-        """Applies discount to the entire receipt"""
+
+        if discount < 0:
+            raise ValueError("Discount cannot be negative")
+
         self.discount = discount
         self.final_price = self.total_price - discount
+
+        if self.final_price < 0:
+            raise ValueError("Final price cannot be negative after applying discount")
