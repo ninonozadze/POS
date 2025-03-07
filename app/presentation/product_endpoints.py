@@ -30,6 +30,9 @@ def create_products(
     except sqlite3.DatabaseError as e:
         status_code = 500
         content = {"error": {"message": str(e)}}
+    except ValueError as e:
+        status_code = 400
+        content = {"error": {"message": str(e)}}
 
     return JSONResponse(status_code=status_code, content=content)
 
