@@ -60,17 +60,17 @@ def get_product(
             "product": {
                 "id": str(product.id),
                 "name": product.name,
-                "price": str(product.price),
+                "price": product.price,
             }
         }
 
     return JSONResponse(status_code=status_code, content=content)
 
 
-@products_api.post("/{product_id}")
+@products_api.patch("/{product_id}")
 def update_price(
         product_id: UUID,
-        price: float,
+        price: float = Body(..., embed=True),
         service: ProductService = Depends(get_products_service),
 ) -> JSONResponse:
     try:

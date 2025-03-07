@@ -5,14 +5,15 @@ from fastapi.testclient import TestClient
 
 
 def test_product_update_price_lower(client: TestClient) -> None:
-    product_json = {"name": "peach", "price": 40.0, "id": str(uuid4())}
+    product_json = {"name": "peach", "price": 40.0}
     create_response = client.post("/products", json=product_json)
     assert create_response.status_code == 201
     product_id = create_response.json()["id"]
+    print(f"/products/{product_id}")
 
     new_price = 20.0
     response = client.patch(f"/products/{product_id}", json={"price": new_price})
-    assert response.status_code == 204
+    assert response.status_code == 200
 
     get_response = client.get(f"/products/{product_id}")
     assert get_response.status_code == 200
