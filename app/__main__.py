@@ -3,12 +3,10 @@ from typing import Any, Dict
 import uvicorn
 from fastapi import FastAPI
 
+from app.infra.dependencies import get_db_connection
 from app.infra.repositories.product_repository import ProductRepository
 from app.infra.repositories.receipt_repository import ReceiptRepository
 from app.infra.repositories.shift_repository import ShiftRepository
-from app.presentation.customer_endpoints import customer_api
-from app.presentation.product_endpoints import products_api
-from app.presentation.report_endpoints import reports_api
 from app.service.product_service import ProductService
 from app.service.receipt_service import ReceiptService
 from app.service.shift_service import ShiftService
@@ -17,25 +15,34 @@ from app.service.shift_service import ShiftService
 def setup() -> FastAPI:
     app = FastAPI()
 
-    services: Dict[str, Any] = {}
+    # Create connection factory
+    conn_factory = get_db_connection()
 
-    product_repo = ProductRepository()
+    # Initialize repositories
+    product_repo = ProductRepository(conn_factory)
     product_repo.create_table()
-    product_service = ProductService(product_repo)
 
-    shift_repo = ShiftRepository()
+    shift_repo = ShiftRepository(conn_factory)
     shift_repo.create_table()
-    shift_service = ShiftService(shift_repo)
 
-    receipt_repo = ReceiptRepository()
+    receipt_repo = ReceiptRepository(conn_factory)
     receipt_repo.create_tables()
+
+    product_service = ProductService(product_repo)
+    shift_service = ShiftService(shift_repo)
     receipt_service = ReceiptService(receipt_repo, product_repo, shift_service)
 
-    services["product"] = product_service
-    services["shift"] = shift_service
-    services["receipt"] = receipt_service
-
+    services: Dict[str, Any] = {
+        "product": product_service,
+        "shift": shift_service,
+        "receipt": receipt_service
+    }
     app.state.services = services
+
+    # Include routers
+    from app.presentation.customer_endpoints import customer_api
+    from app.presentation.product_endpoints import products_api
+    from app.presentation.report_endpoints import reports_api
 
     app.include_router(products_api, prefix="/products")
     app.include_router(reports_api, prefix="/reports")

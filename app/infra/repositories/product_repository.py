@@ -1,18 +1,15 @@
-import sqlite3
 from decimal import Decimal
+from sqlite3 import Connection
 from typing import List, Optional, Callable
 from uuid import UUID
 
-from fastapi import Depends
-
 from app.domain.models.product import Product
-
-from .base_repository import BaseRepository, get_db
+from .base_repository import BaseRepository
 
 
 class ProductRepository(BaseRepository):
-    def __init__(self, conn: Callable[[], sqlite3.Connection] = Depends(get_db)):
-        super().__init__(conn(), "products")
+    def __init__(self, connection_factory: Callable[[], Connection]):
+        super().__init__(connection_factory, "products")
 
     def create_table(self) -> None:
         query = """ 
@@ -22,8 +19,8 @@ class ProductRepository(BaseRepository):
             price REAL NOT NULL
         )
         """
-        self.conn.execute(query)
-        self.conn.commit()
+        with self.get_connection() as conn:
+            conn.execute(query)
 
     def create_product(self, product: Product) -> int | None:
         return self._create(

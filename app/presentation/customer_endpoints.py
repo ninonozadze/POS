@@ -2,6 +2,7 @@ import sqlite3
 import uuid
 from decimal import Decimal
 from typing import Dict, Generator
+from typing import Callable
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
@@ -9,6 +10,7 @@ from pydantic import BaseModel
 from app.domain.models.receipt import Receipt
 from app.domain.shared.currency import Currency
 from app.infra.external_services.rate_service import RateService
+from app.infra.dependencies import get_db_connection
 from app.infra.repositories.product_repository import ProductRepository
 from app.infra.repositories.receipt_repository import ReceiptRepository
 from app.infra.repositories.shift_repository import ShiftRepository

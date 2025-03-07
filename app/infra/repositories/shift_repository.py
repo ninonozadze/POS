@@ -1,19 +1,19 @@
 import sqlite3
 from datetime import datetime
-from typing import List, Optional
+from sqlite3 import Connection
+from typing import List, Optional, Callable
 from uuid import UUID
-
-from fastapi import Depends
 
 from app.domain.models.shift import Shift
 from app.domain.shared.status import Status
 
-from .base_repository import BaseRepository, get_db
+from .base_repository import BaseRepository
 
 
 class ShiftRepository(BaseRepository):
-    def __init__(self, conn: sqlite3.Connection = Depends(get_db)):
-        super().__init__(conn, "shifts")
+    def __init__(self,
+                 connection_factory: Callable[[], Connection]):
+        super().__init__(connection_factory, "shifts")
 
     def create_table(self) -> None:
         query = """
@@ -26,8 +26,8 @@ class ShiftRepository(BaseRepository):
             status TEXT NOT NULL
         )
         """
-        self.conn.execute(query)
-        self.conn.commit()
+        with self.get_connection() as conn:
+            conn.execute(query)
 
     def create_shift(self, shift: Shift) -> int | None:
         return self._create(
@@ -68,9 +68,10 @@ class ShiftRepository(BaseRepository):
     def get_open_shift_by_cashier(self, cashier_id: UUID) -> Optional[Shift]:
         query = f"""SELECT * FROM {self.table_name} 
                   WHERE cashier_id = ? AND status = ?"""
-        row = (self.cursor
-               .execute(query, (str(cashier_id), Status.OPEN.value))
-               .fetchone())
+
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            row = cursor.execute(query, (str(cashier_id), Status.OPEN.value)).fetchone()
 
         if not row:
             return None
@@ -89,8 +90,13 @@ class ShiftRepository(BaseRepository):
 
     def get_next_shift_number(self) -> int:
         query = f"SELECT MAX(shift_number) FROM {self.table_name}"
-        max_number = self.cursor.execute(query).fetchone()[0]
-        return (max_number or 0) + 1
+
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            result = cursor.execute(query).fetchone()
+            max_number = result[0] if result and result[0] is not None else 0
+
+        return max_number + 1
 
     def list(self) -> List[Shift]:
         result: List[Shift] = []
