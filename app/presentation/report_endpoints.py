@@ -89,7 +89,7 @@ def get_sales(
             if curr_total is None:
                 revenue[receipt.currency.value] = 0
 
-            revenue[receipt.currency.value] += receipt.final_price
+            revenue[receipt.currency.value] += float(receipt.final_price)
 
     result = {
         "sales": {"n_shifts": n_shifts, "n_receipts": n_receipts, "revenue": revenue}
@@ -127,7 +127,7 @@ def get_shift_report(
         if curr_value is None:
             revenue[currency] = 0
 
-        revenue[currency] += receipt.final_price
+        revenue[currency] += float(receipt.final_price)
 
     result: Dict[str, int | str | Dict[Any, Any]] = {
         "shift_id": str(shift.id),
