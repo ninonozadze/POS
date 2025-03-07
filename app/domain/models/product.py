@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-from decimal import Decimal
 from uuid import UUID
 
 
@@ -7,7 +6,7 @@ from uuid import UUID
 class Product:
     id: UUID
     name: str
-    price: Decimal
+    price: float
 
-    def update_price(self, new_price: Decimal) -> None:
+    def update_price(self, new_price: float) -> None:
         self.price = new_price

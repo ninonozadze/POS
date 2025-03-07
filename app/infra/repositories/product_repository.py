@@ -1,4 +1,3 @@
-from decimal import Decimal
 from sqlite3 import Connection
 from typing import Callable, List, Optional
 from uuid import UUID
@@ -39,7 +38,7 @@ class ProductRepository(BaseRepository):
             raise ValueError(f"Product with id<{str(product_uuid)}> does not exists.")
         return Product(*result)
 
-    def update_product(self, product_id: UUID, price: Optional[Decimal] = None) -> None:
+    def update_product(self, product_id: UUID, price: Optional[float] = None) -> None:
         updates = {}
         if price is not None:
             updates["price"] = float(price)

@@ -1,4 +1,3 @@
-from decimal import Decimal
 from typing import Dict, cast
 
 import requests
@@ -16,7 +15,7 @@ class ExchangeRateResponse(BaseModel):
     converted_amount: float
 
 class GetRatesResponse(BaseModel):
-    rates: Dict[Currency, Decimal]
+    rates: Dict[Currency, float]
 
 
 class RateService:
@@ -57,12 +56,12 @@ class RateService:
         rate = self.get_rate(from_currency, to_currency)
         return amount * rate
 
-    def get_payment_rates(self) -> Dict[Currency, Decimal]:
+    def get_payment_rates(self) -> Dict[Currency, float]:
         result = {
-            Currency.USD: Decimal(
+            Currency.USD: float(
                 self.get_rate(Currency.GEL, Currency.USD)),
-            Currency.EUR: Decimal(
+            Currency.EUR: float(
                 self.get_rate(Currency.GEL, Currency.EUR)),
-            Currency.GEL: Decimal(1.0)
+            Currency.GEL: float(1.0)
         }
         return result

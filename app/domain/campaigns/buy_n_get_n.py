@@ -1,5 +1,4 @@
 from datetime import datetime
-from decimal import Decimal
 from typing import Optional
 from uuid import UUID
 
@@ -36,7 +35,7 @@ class BuyNGetNCampaign(CampaignStrategy):
                     receipt_id=receipt.id,
                     product_id=self.product_id,
                     quantity=1,
-                    unit_price=Decimal("0.00")
+                    unit_price=0
                 )
                 receipt.add_item(free_item)
 
