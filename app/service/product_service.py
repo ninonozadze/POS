@@ -24,11 +24,12 @@ class ProductService:
     def list_products(self) -> List[Product]:
         return self.product_repository.list()
 
-    def update_price(self, product_uuid: UUID, new_price: float) -> None:
+    def update_price(self, product_uuid: UUID, new_price: float) -> Product:
         product = self.get_product(product_uuid)
         if product is None:
             raise ValueError(f"Product with id<{product_uuid}> does not exist.")
         self.product_repository.update_product(product_uuid, price=new_price)
+        return product
 
     def get_product(self, product_uuid: UUID) -> Product | None:
         try:

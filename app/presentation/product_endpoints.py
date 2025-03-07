@@ -67,17 +67,20 @@ def get_product(
     return JSONResponse(status_code=status_code, content=content)
 
 
-@products_api.patch("/{product_id}")
+@products_api.post("/{product_id}")
 def update_price(
         product_id: UUID,
-        price: float = Body(..., embed=True),
+        price: float,
         service: ProductService = Depends(get_products_service),
 ) -> JSONResponse:
     try:
-        service.update_price(product_id, price)
+        product = service.update_price(product_id, price)
+        return JSONResponse(
+            status_code=200,
+            content={"success": {
+                "message": "Product price updated successfully"},
+                "product": product.__dict__
+            },
+        )
     except ValueError as e:
         return JSONResponse(status_code=404, content={"error": {"message": str(e)}})
-    return JSONResponse(
-        status_code=204,
-        content={"success": {"message": "Product price updated successfully"}},
-    )
