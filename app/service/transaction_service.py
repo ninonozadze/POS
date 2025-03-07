@@ -1,7 +1,6 @@
 from datetime import datetime
 from uuid import UUID
 
-from app.domain.models.receipt import Transaction
 from app.domain.shared.currency import Currency
 from app.infra.repositories.transaction_repository import TransactionRepository
 

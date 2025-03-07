@@ -1,10 +1,10 @@
 import uuid
 from datetime import datetime
 from sqlite3 import Connection
-from typing import Callable, List, Optional
-from .base_repository import BaseRepository
-from ...domain.models.receipt import Transaction
+from typing import Callable
+
 from ...domain.shared.currency import Currency
+from .base_repository import BaseRepository
 
 
 class TransactionRepository(BaseRepository):
