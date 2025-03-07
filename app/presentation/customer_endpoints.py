@@ -7,12 +7,11 @@ from pydantic import BaseModel
 
 from app.domain.models.receipt import Receipt
 from app.domain.shared.currency import Currency
-from app.infra.dependencies import get_receipt_service, get_transaction_service
+from app.infra.dependencies import (
+    get_receipt_service,
+    get_transaction_service,
+)
 from app.infra.external_services.rate_service import RateService
-from app.infra.dependencies import get_db_connection
-from app.infra.repositories.product_repository import ProductRepository
-from app.infra.repositories.receipt_repository import ReceiptRepository
-from app.infra.repositories.shift_repository import ShiftRepository
 from app.service.receipt_service import ReceiptService
 from app.service.transaction_service import TransactionService
 

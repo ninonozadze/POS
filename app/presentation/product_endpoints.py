@@ -2,7 +2,7 @@ import sqlite3
 from typing import Any, Dict, List
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Body
+from fastapi import APIRouter, Body, Depends
 from fastapi.responses import JSONResponse
 
 from app.domain.dto.product_dto import CreateProductRequest

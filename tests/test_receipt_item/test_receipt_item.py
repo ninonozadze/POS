@@ -1,6 +1,8 @@
 import unittest
 from uuid import uuid4
+
 from app.domain.models.receipt import ReceiptItem
+
 
 class TestReceiptItem(unittest.TestCase):
 

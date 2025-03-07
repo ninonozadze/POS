@@ -1,7 +1,10 @@
-from uuid import uuid4
 from datetime import datetime
+from uuid import uuid4
+
 from fastapi.testclient import TestClient
+
 from app.domain.shared.status import Status
+
 
 def test_shift_closure(client: TestClient) -> None:
     cashier_id = str(uuid4())

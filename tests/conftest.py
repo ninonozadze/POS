@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 
 from app.__main__ import create_app
 
+
 @pytest.fixture
 def client() -> Generator[TestClient, Any, None]:
     # sqlite = Sqlite(":memory:")

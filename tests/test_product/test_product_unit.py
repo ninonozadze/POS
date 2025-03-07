@@ -1,5 +1,4 @@
 import unittest
-from decimal import Decimal
 from uuid import uuid4
 
 from fastapi import FastAPI
