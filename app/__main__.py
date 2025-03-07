@@ -58,6 +58,7 @@ def create_app() -> FastAPI:
     app.include_router(customer_api, prefix="/customer")
     app.include_router(receipts_api, prefix="/receipts")
     app.include_router(shifts_api, prefix="/shifts")
+    app.include_router(customer_api, prefix="/customer")
 
     return app
 
