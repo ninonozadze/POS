@@ -5,7 +5,8 @@ from typing import Dict
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
-from app.domain.models.receipt import Receipt
+from app.domain.dto.receipt_dto import ReceiptItemResponse, ReceiptResponse
+from app.domain.models.receipt import Receipt, ReceiptItem
 from app.domain.shared.currency import Currency
 from app.infra.dependencies import (
     get_receipt_service,
@@ -17,8 +18,35 @@ from app.service.transaction_service import TransactionService
 
 customer_api = APIRouter()
 
+
+def format_receipt_item(item: ReceiptItem) -> ReceiptItemResponse:
+    return ReceiptItemResponse(
+        id=item.id,
+        product_id=item.product_id,
+        quantity=item.quantity,
+        total_price=item.total_price,
+        final_price=item.final_price,
+        unit_price=item.unit_price
+    )
+
+
+def format_receipt(receipt: Receipt) -> ReceiptResponse:
+    return ReceiptResponse(
+        id=receipt.id,
+        cashier_id=receipt.cashier_id,
+        shift_id=receipt.shift_id,
+        customer_id=receipt.customer_id,
+        total_price=receipt.total_price,
+        final_price=receipt.final_price,
+        currency=receipt.currency,
+        is_closed=receipt.is_closed,
+        discount=receipt.discount,
+        items=[format_receipt_item(item) for item in receipt.items]
+    )
+
+
 class GetReceiptResponse(BaseModel):
-    receipt: Receipt
+    receipt: ReceiptResponse
     discounted_amount: float
 
 
@@ -31,15 +59,19 @@ def get_receipt(receipt_id: uuid.UUID,
     if receipt is None:
         raise HTTPException(status_code=404, detail="Receipt not found")
 
+    discounted_amount = receipt.total_price - receipt.final_price
     return GetReceiptResponse(
-        receipt=receipt,
-        discounted_amount=0
+        receipt=format_receipt(receipt),
+        discounted_amount=discounted_amount
     )
+
 
 class GetReceiptQuotesResponse(BaseModel):
     quotes: Dict[Currency, float]
 
-@customer_api.get("/receipt/{receipt_id}/quotes")
+
+@customer_api.get("/receipt/{receipt_id}/quotes",
+                  response_model=GetReceiptQuotesResponse)
 def get_receipt_quotes(
         receipt_id: uuid.UUID,
         receipt_service: ReceiptService = Depends(get_receipt_service),
@@ -86,7 +118,6 @@ def pay_receipt(
         raise HTTPException(status_code=400, detail="Invalid currency")
 
     # Process Payment
-    # maybe add some logic, save transfer in db or something
     transaction_service.create_transaction(
         customer_id=receipt.customer_id,
         receipt_id=payment.receipt_id,
