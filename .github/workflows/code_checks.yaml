@@ -35,14 +35,6 @@ jobs:
       - name: Run Mypy (Type Checking)
         run: mypy .
 
-      - name: Commit and Push Fixes
-        run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add .
-          git commit -m "Apply Ruff autofixes" || echo "No changes to commit"
-          git push origin HEAD:${{ github.head_ref }}  # Push to the source branch of the PR
-
   run-unit-tests:
     name: Run Unit Tests
     runs-on: ubuntu-latest
