@@ -46,7 +46,8 @@ jobs:
   unit-tests:
     name: Run Unit Tests
     runs-on: ubuntu-latest
-    needs: lint-and-typecheck
+    # Temporarily removed the "needs" dependency to make this job run independently
+#    needs: lint-and-typecheck
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
