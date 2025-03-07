@@ -5,8 +5,7 @@ from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 
 from app.domain.shared.status import Status
-from app.infra.dependencies import get_shift_service, \
-    get_receipt_service
+from app.infra.dependencies import get_receipt_service, get_shift_service
 from app.service.receipt_service import ReceiptService
 from app.service.shift_service import ShiftService
 

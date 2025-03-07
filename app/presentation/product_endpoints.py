@@ -14,6 +14,7 @@ from app.service.product_service import ProductService
 # to be included in main router
 products_api = APIRouter()
 
+
 @products_api.post("")
 def create_products(
         request: CreateProductRequest,
@@ -38,8 +39,10 @@ def create_products(
 class ListProductsResponse(BaseModel):
     productList: List[Product]
 
+
 @products_api.get("")
-def list_products(service: ProductService = Depends(get_products_service)) -> JSONResponse:
+def list_products(
+        service: ProductService = Depends(get_products_service)) -> JSONResponse:
     products: List[Product] = service.list_products()
     return JSONResponse(status_code=200,
                         content=ListProductsResponse(
@@ -49,7 +52,7 @@ def list_products(service: ProductService = Depends(get_products_service)) -> JS
 
 @products_api.get("/{id}")
 def get_product(
-    product_id: UUID, service: ProductService = Depends(get_products_service)
+        product_id: UUID, service: ProductService = Depends(get_products_service)
 ) -> JSONResponse:
     product = service.get_product(product_id)
     if product is None:
@@ -72,9 +75,9 @@ def get_product(
 
 @products_api.patch("/{id}")
 def update_price(
-    product_id: UUID,
-    price: float = Body(..., embed=True),
-    service: ProductService = Depends(get_products_service),
+        product_id: UUID,
+        price: float = Body(..., embed=True),
+        service: ProductService = Depends(get_products_service),
 ) -> JSONResponse:
     try:
         service.update_price(product_id, price)
