@@ -1,5 +1,4 @@
-name: Code Quality Checks
-
+name: Code Quality and Tests
 on:
   pull_request:
     branches:
@@ -44,26 +43,27 @@ jobs:
           git commit -m "Apply Ruff autofixes" || echo "No changes to commit"
           git push origin HEAD:${{ github.head_ref }}  # Push to the source branch of the PR
 
-  run-tests:
+  unit-tests:
     name: Run Unit Tests
     runs-on: ubuntu-latest
-
+    needs: lint-and-typecheck
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          ref: ${{ github.head_ref }}
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
       - name: Install dependencies
         run: |
           pip install -r requirements.txt
           pip install pytest pytest-cov
-
-      - name: Run Unit Tests
-        run: pytest POS/tests/unit --cov=POS --cov-report=term-missing --maxfail=3
+      - name: Run unit tests
+        run: pytest POS/tests/unit -v
+      - name: Generate coverage report
+        run: pytest POS/tests/unit --cov=POS --cov-report=xml
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage.xml
