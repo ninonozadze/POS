@@ -4,7 +4,6 @@ from fastapi.testclient import TestClient
 
 
 def test_product_creation_1(client: TestClient) -> None:
-    uuid = str(uuid4())
     product_json = {"name": "apple", "price": 10.5}
 
     response = client.post("/products", json=product_json)
@@ -17,7 +16,6 @@ def test_product_creation_1(client: TestClient) -> None:
 
 def test_product_creation_2(client: TestClient) -> None:
     decoy_json = {"name": "apple", "price": 10.5}
-    response = client.post("/products", json=decoy_json)
 
     product_json = {"name": "apple", "price": 20}
     returned_product = client.post("/products", json=product_json).json()
