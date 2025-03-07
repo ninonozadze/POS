@@ -10,6 +10,8 @@ class ProductService:
         self.product_repo = product_repo
 
     def add_product(self, name: str, price: float) -> Product:
+        if price < 0:
+            raise ValueError("Product with negative price not allowed")
         product = Product(id=uuid4(), name=name, price=price)
         self.product_repo.create_product(product)
         return product
