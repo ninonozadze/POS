@@ -8,8 +8,6 @@ from app.__main__ import create_app
 
 @pytest.fixture
 def client() -> Generator[TestClient, Any, None]:
-    # sqlite = Sqlite(":memory:")
-    # app = setup(sqlite)
-    app = create_app()
+    app = create_app(":memory:")
     with TestClient(app) as client:
         yield client

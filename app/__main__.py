@@ -15,11 +15,11 @@ from app.service.shift_service import ShiftService
 from app.service.transaction_service import TransactionService
 
 
-def create_app() -> FastAPI:
+def create_app(db_name: str = "db.sqlite3") -> FastAPI:
     app = FastAPI()
 
     # Create connection factory
-    conn_factory = get_db_connection()
+    conn_factory = get_db_connection(db_name)
 
     # Initialize repositories
     product_repo = ProductRepository(conn_factory)
