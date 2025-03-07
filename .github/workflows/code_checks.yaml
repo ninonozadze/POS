@@ -1,4 +1,4 @@
-name: Code Quality and Tests
+name: Code Quality Checks
 on:
   pull_request:
     branches:
@@ -43,7 +43,7 @@ jobs:
           git commit -m "Apply Ruff autofixes" || echo "No changes to commit"
           git push origin HEAD:${{ github.head_ref }}  # Push to the source branch of the PR
 
-  unit-tests:
+  run-unit-tests:
     name: Run Unit Tests
     runs-on: ubuntu-latest
     # Temporarily removed the "needs" dependency to make this job run independently
@@ -58,13 +58,7 @@ jobs:
       - name: Install dependencies
         run: |
           pip install -r requirements.txt
-          pip install pytest pytest-cov
-      - name: Run unit tests
-        run: pytest POS/tests/unit -v
-      - name: Generate coverage report
-        run: pytest POS/tests/unit --cov=POS --cov-report=xml
-      - name: Upload coverage report
-        uses: actions/upload-artifact@v4
-        with:
-          name: coverage-report
-          path: coverage.xml
+          pip install pytest
+      - name: Find and run unit tests
+        run: |
+          python -m pytest $(find . -name "test*unit*.py") -v
