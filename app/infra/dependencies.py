@@ -9,9 +9,9 @@ from app.service.shift_service import ShiftService
 from app.service.transaction_service import TransactionService
 
 
-def get_db_connection() -> Callable[[], sqlite3.Connection]:
+def get_db_connection(db_name: str = "db.sqlite3") -> Callable[[], sqlite3.Connection]:
     def create_connection() -> sqlite3.Connection:
-        conn = sqlite3.connect("db.sqlite3", check_same_thread=False)
+        conn = sqlite3.connect(db_name, check_same_thread=False)
         conn.row_factory = sqlite3.Row
         return conn
 
