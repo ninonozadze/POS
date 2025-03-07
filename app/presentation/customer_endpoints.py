@@ -1,4 +1,3 @@
-import sqlite3
 import uuid
 from decimal import Decimal
 from typing import Dict, Generator
@@ -9,6 +8,7 @@ from pydantic import BaseModel
 
 from app.domain.models.receipt import Receipt
 from app.domain.shared.currency import Currency
+from app.infra.dependencies import get_db_connection
 from app.infra.external_services.rate_service import RateService
 from app.infra.dependencies import get_db_connection
 from app.infra.repositories.product_repository import ProductRepository
@@ -20,19 +20,11 @@ from app.service.shift_service import ShiftService
 customer_api = APIRouter()
 
 
-def get_db() -> Generator[sqlite3.Connection, None, None]:
-    conn = sqlite3.connect("db.sqlite3")
-    conn.row_factory = sqlite3.Row
-    try:
-        yield conn
-    finally:
-        conn.close()
-
-
-def get_receipt_service(conn: sqlite3.Connection = Depends(get_db)) -> ReceiptService:
-    receipt_repo = ReceiptRepository(conn)
-    product_repo = ProductRepository(conn)
-    shift_repo = ShiftRepository(conn)
+def get_receipt_service() -> ReceiptService:
+    conn_factory = get_db_connection()
+    receipt_repo = ReceiptRepository(conn_factory)
+    product_repo = ProductRepository(conn_factory)
+    shift_repo = ShiftRepository(conn_factory)
 
     shift_service = ShiftService(shift_repo)
 
@@ -61,7 +53,7 @@ def get_receipt(receipt_id: uuid.UUID,
     )
 
 class GetReceiptQuotesResponse(BaseModel):
-    quotes: Dict[Currency, Decimal]
+    quotes: Dict[Currency, float]
 
 @customer_api.get("/receipt/{receipt_id}/quotes")
 def get_receipt_quotes(
