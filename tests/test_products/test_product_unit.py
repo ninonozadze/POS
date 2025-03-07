@@ -24,12 +24,14 @@ class TestProduct(unittest.TestCase):
 
     def test_update_price_to_zero(self) -> None:
         self.product.update_price(Decimal('0.00'))
-        self.assertEqual(self.product.price, Decimal('0.00'))
+        # this should not change price
+        self.assertEqual(self.product.price, Decimal('10.99'))
 
     def test_update_price_negative(self) -> None:
         new_price = Decimal('-5.99')
         self.product.update_price(new_price)
-        self.assertEqual(self.product.price, new_price)
+        # this should not change price
+        self.assertEqual(self.product.price, Decimal('10.99'))
 
     def test_update_price_same_value(self) -> None:
         original_price = self.product.price
