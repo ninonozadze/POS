@@ -1,5 +1,4 @@
-import sqlite3
-from typing import Any, Dict, Generator
+from typing import Any, Dict
 
 import uvicorn
 from fastapi import FastAPI
@@ -15,27 +14,20 @@ from app.service.receipt_service import ReceiptService
 from app.service.shift_service import ShiftService
 
 
-def get_db() -> Generator[sqlite3.Connection, None, None]:
-    conn = sqlite3.connect("db.sqlite3")
-    conn.row_factory = sqlite3.Row
-    yield conn
-
-
 def setup() -> FastAPI:
     app = FastAPI()
 
     services: Dict[str, Any] = {}
-    conn = next(get_db())
 
-    product_repo = ProductRepository(conn)
+    product_repo = ProductRepository()
     product_repo.create_table()
     product_service = ProductService(product_repo)
 
-    shift_repo = ShiftRepository(conn)
+    shift_repo = ShiftRepository()
     shift_repo.create_table()
     shift_service = ShiftService(shift_repo)
 
-    receipt_repo = ReceiptRepository(conn)
+    receipt_repo = ReceiptRepository()
     receipt_repo.create_tables()
     receipt_service = ReceiptService(receipt_repo, product_repo, shift_service)
 

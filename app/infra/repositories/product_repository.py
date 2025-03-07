@@ -1,16 +1,18 @@
 import sqlite3
 from decimal import Decimal
-from typing import List, Optional
+from typing import List, Optional, Callable
 from uuid import UUID
+
+from fastapi import Depends
 
 from app.domain.models.product import Product
 
-from .base_repository import BaseRepository
+from .base_repository import BaseRepository, get_db
 
 
 class ProductRepository(BaseRepository):
-    def __init__(self, conn: sqlite3.Connection):
-        super().__init__(conn, "products")
+    def __init__(self, conn: Callable[[], sqlite3.Connection] = Depends(get_db)):
+        super().__init__(conn(), "products")
 
     def create_table(self) -> None:
         query = """ 

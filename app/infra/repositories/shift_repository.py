@@ -3,14 +3,16 @@ from datetime import datetime
 from typing import List, Optional
 from uuid import UUID
 
+from fastapi import Depends
+
 from app.domain.models.shift import Shift
 from app.domain.shared.status import Status
 
-from .base_repository import BaseRepository
+from .base_repository import BaseRepository, get_db
 
 
 class ShiftRepository(BaseRepository):
-    def __init__(self, conn: sqlite3.Connection):
+    def __init__(self, conn: sqlite3.Connection = Depends(get_db)):
         super().__init__(conn, "shifts")
 
     def create_table(self) -> None:
